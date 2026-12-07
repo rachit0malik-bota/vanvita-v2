@@ -9,8 +9,8 @@ interface VanvitaLogoProps {
 
 /**
  * Vanvita Emblem & Signature Brand Identity:
- * Features the signature stylized V with Fibonacci nautilus shell spiral in
- * Burgundy, Rose, and Chocolate (#51372E, #752D43, #DC7188).
+ * Features the sculptural burgundy-rose Fibonacci spiral emblem in
+ * Brand Burgundy (#752D43) and Warm Ivory (#FAF6F3).
  */
 export function VanvitaLogo({
   size = 32,
@@ -21,8 +21,8 @@ export function VanvitaLogo({
   if (showWordmark) {
     return (
       <img
-        src="/vanvita-logo-full.png"
-        alt="VANVITA"
+        src={inverted ? '/vanvita-logo-full-light.png?v=2' : '/vanvita-logo-full.png?v=2'}
+        alt="VANVITA Wellbeing"
         style={{ height: size, width: 'auto' }}
         className={`object-contain shrink-0 ${className}`}
       />
@@ -31,7 +31,7 @@ export function VanvitaLogo({
 
   return (
     <motion.img
-      src={inverted ? '/vanvita-emblem-light.png' : '/vanvita-emblem.png'}
+      src={inverted ? '/vanvita-emblem-light.png?v=2' : '/vanvita-emblem.png?v=2'}
       alt="Vanvita Emblem"
       style={{ height: size, width: 'auto' }}
       whileHover={{ scale: 1.05 }}
