@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Plus, Wind } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useVanvitaCms } from '../context/VanvitaCmsContext';
 import {
   ABOUT_MALA_HANDS_IMAGE,
   COACHING_DISCIPLINES,
-  FAQ_ITEMS,
   GROUNDING_HANDS_IMAGE,
   LAVENDER_PAVILION_IMAGE,
   LIBRARY_NADI_IMAGE,
-  ONLINE_PROGRAMMES,
 } from '../data/vanvitaData';
 import { ResilientImage } from './ResilientImage';
 import { RevealOnScroll, SectionEntrance } from './RevealOnScroll';
@@ -36,6 +35,9 @@ export function YogaServicesOverview({
   onBookFreeIntro,
   onSelectDiscipline,
 }: YogaServicesOverviewProps) {
+  const {
+    cms: { programmes },
+  } = useVanvitaCms();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [breathRunning, setBreathRunning] = useState(false);
   const [tick, setTick] = useState(0);
@@ -196,7 +198,7 @@ export function YogaServicesOverview({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {ONLINE_PROGRAMMES.map((prog) => {
+            {programmes.map((prog) => {
               const badgeStyle =
                 prog.tint === 'ember'
                   ? 'bg-[#FBF0F2] text-[#752D43] border-[#752D43]/20'
@@ -391,7 +393,10 @@ export function YogaServicesOverview({
 }
 
 export function InteractiveFaqAccordion() {
-  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
+  const {
+    cms: { faqs },
+  } = useVanvitaCms();
+  const [openId, setOpenId] = useState<string | null>(faqs[0]?.id || null);
 
   return (
     <SectionEntrance id="faq" className="py-16 lg:py-24">
@@ -411,7 +416,7 @@ export function InteractiveFaqAccordion() {
         </RevealOnScroll>
 
         <div className="space-y-4">
-          {FAQ_ITEMS.map((item, idx) => {
+          {faqs.map((item, idx) => {
             const isOpen = openId === item.id;
             return (
               <RevealOnScroll key={item.id} delay={idx * 0.05}>

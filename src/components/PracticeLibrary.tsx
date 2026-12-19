@@ -9,9 +9,9 @@ import {
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useVanvitaCms } from '../context/VanvitaCmsContext';
 import {
   LIBRARY_TRAVEL_IMAGE,
-  MASTER_TEACHERS,
   ONLINE_PAVILION_POSTER,
   ONLINE_PAVILION_VIDEO,
   PRACTICE_GUIDES,
@@ -56,6 +56,9 @@ export function PracticeLibrary({
   onViewAllLibrary,
   onBookWithMaster,
 }: PracticeLibraryProps) {
+  const {
+    cms: { specialists },
+  } = useVanvitaCms();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [selectedCategory, setSelectedCategory] = useState<'All' | PracticeCategory>('All');
   const [selectedDuration, setSelectedDuration] = useState<
@@ -317,7 +320,7 @@ export function PracticeLibrary({
                     className="px-4 py-1.5 text-[13px] text-[#51372E] bg-white border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none cursor-pointer"
                   >
                     <option value="all">All Vanvita Masters</option>
-                    {MASTER_TEACHERS.map((m) => (
+                    {specialists.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.name} ({m.baseCity})
                       </option>

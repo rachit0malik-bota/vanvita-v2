@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AboutSection } from './components/AboutSection';
+import { BlogSection } from './components/BlogSection';
 import { BusinessSection } from './components/BusinessSection';
 import { CoachingSection } from './components/CoachingSection';
 import { ConsultationConcierge } from './components/ConsultationConcierge';
@@ -22,13 +23,14 @@ import { PracticeLibrary } from './components/PracticeLibrary';
 import { SanctuaryScrollStory } from './components/SanctuaryScrollStory';
 import { ScheduleSection } from './components/ScheduleSection';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { StudioAdminPanel } from './components/StudioAdminPanel';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { YogaSpecialistFinder } from './components/YogaSpecialistFinder';
 import { YogaStylesDirectory } from './components/YogaStylesDirectory';
+import { useVanvitaCms } from './context/VanvitaCmsContext';
 import {
   BUSINESS_PROGRAMS,
   COACHING_DISCIPLINES,
-  MASTER_TEACHERS,
 } from './data/vanvitaData';
 import {
   ConciergeDraft,
@@ -47,14 +49,18 @@ const VALID_PAGES: PageRoute[] = [
   'experts',
   'schedule',
   'business',
+  'blog',
   'about',
   'concierge',
+  'admin',
 ];
 
 const LEGACY_HASH_MAP: Record<string, PageRoute> = {
   coaching: 'experts',
   library: 'online-wellness',
   retreats: 'business',
+  journal: 'blog',
+  studio: 'admin',
 };
 
 function loadSavedInquiries(): SavedInquiry[] {
@@ -80,6 +86,9 @@ function getInitialPageFromHash(): PageRoute {
 }
 
 export default function App() {
+  const {
+    cms: { specialists },
+  } = useVanvitaCms();
   const [currentPage, setCurrentPage] = useState<PageRoute>(() =>
     getInitialPageFromHash()
   );
@@ -176,14 +185,14 @@ export default function App() {
   };
 
   const handleSelectMaster = (masterId: string) => {
-    const master = MASTER_TEACHERS.find((m) => m.id === masterId);
+    const master = specialists.find((m) => m.id === masterId);
     const matchedDiscipline = COACHING_DISCIPLINES.find(
       (d) => d.recommendedMasterId === masterId
     );
     setConciergeDraft({
       inquiryType: 'consultation',
       disciplineId: matchedDiscipline?.id || COACHING_DISCIPLINES[0].id,
-      masterId: master?.id || MASTER_TEACHERS[0].id,
+      masterId: master?.id || specialists[0]?.id,
       contextLabel: master
         ? `Meet Our Expert — ${master.name} (${master.baseCity})`
         : undefined,
@@ -195,7 +204,7 @@ export default function App() {
   };
 
   const handleBookFromLibrary = (masterId: string, guideTitle: string) => {
-    const master = MASTER_TEACHERS.find((m) => m.id === masterId);
+    const master = specialists.find((m) => m.id === masterId);
     const matchedDiscipline = COACHING_DISCIPLINES.find(
       (d) => d.recommendedMasterId === masterId
     );
@@ -213,7 +222,7 @@ export default function App() {
     recommendation: YogaFinderRecommendation,
     answers: YogaFinderAnswers
   ) => {
-    const master = MASTER_TEACHERS.find((m) => m.id === recommendation.specialistId);
+    const master = specialists.find((m) => m.id === recommendation.specialistId);
     setConciergeDraft({
       inquiryType: recommendation.inquiryType,
       masterId: recommendation.specialistId,
@@ -224,12 +233,23 @@ export default function App() {
   };
 
   const handleSelectYogaStyle = (styleName: string, masterId: string) => {
-    const master = MASTER_TEACHERS.find((m) => m.id === masterId);
+    const master = specialists.find((m) => m.id === masterId);
     setConciergeDraft({
       inquiryType: 'free-intro',
       masterId,
       contextLabel: `Yoga Style Intro — ${styleName}`,
       prefilledNotes: `Interested in trying ${styleName} with ${master?.name || 'a VANVITA specialist'}.`,
+    });
+    navigateTo('concierge', '#concierge');
+  };
+
+  const handleBookFromBlog = (masterId: string, postTitle: string) => {
+    const master = specialists.find((m) => m.id === masterId);
+    setConciergeDraft({
+      inquiryType: 'free-intro',
+      masterId,
+      contextLabel: `VANVITA Journal — ${postTitle}`,
+      prefilledNotes: `Read "${postTitle}" on the VANVITA Journal and would like a Free Intro with ${master?.name || 'a VANVITA specialist'}.`,
     });
     navigateTo('concierge', '#concierge');
   };
@@ -426,6 +446,32 @@ export default function App() {
               <TestimonialsSection onSelectMaster={handleSelectMaster} />
 
               <InteractiveFaqAccordion />
+            </motion.div>
+          )}
+
+          {currentPage === 'blog' && (
+            <motion.div
+              key="page-blog"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="pt-20 sm:pt-24"
+            >
+              <BlogSection onBookWithAuthor={handleBookFromBlog} />
+            </motion.div>
+          )}
+
+          {currentPage === 'admin' && (
+            <motion.div
+              key="page-admin"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="pt-20 sm:pt-24"
+            >
+              <StudioAdminPanel onNavigate={(page) => navigateTo(page)} />
             </motion.div>
           )}
 

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { motion } from 'motion/react';
-import { COACHING_DISCIPLINES, MASTER_TEACHERS } from '../data/vanvitaData';
+import { useVanvitaCms } from '../context/VanvitaCmsContext';
+import { COACHING_DISCIPLINES } from '../data/vanvitaData';
 import { ResilientImage } from './ResilientImage';
 import { RevealOnScroll, SectionEntrance } from './RevealOnScroll';
 
@@ -14,6 +15,9 @@ export function CoachingSection({
   onSelectDiscipline,
   onSelectMaster,
 }: CoachingSectionProps) {
+  const {
+    cms: { specialists },
+  } = useVanvitaCms();
   const [selectedId, setSelectedId] = useState<string>(COACHING_DISCIPLINES[0].id);
 
   const activeDiscipline =
@@ -179,7 +183,7 @@ export function CoachingSection({
           </RevealOnScroll>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-            {MASTER_TEACHERS.map((master, idx) => (
+            {specialists.map((master, idx) => (
               <RevealOnScroll key={master.id} delay={idx * 0.07}>
                 <motion.article
                   whileHover={{ scale: 1.024, y: -6 }}

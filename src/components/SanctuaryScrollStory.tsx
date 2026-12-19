@@ -15,6 +15,7 @@ import {
   HERWAY_SANCTUARY_IMAGE,
   LIBRARY_SOMATIC_IMAGE,
 } from '../data/vanvitaData';
+import { useVanvitaCms } from '../context/VanvitaCmsContext';
 import { PageRoute } from '../types/vanvita';
 import { ResilientImage } from './ResilientImage';
 import { WELLNESS_EASE } from './RevealOnScroll';
@@ -202,6 +203,9 @@ export function SanctuaryScrollStory({
   activeInquiryCount,
   onOpenInquiries,
 }: SanctuaryScrollStoryProps) {
+  const {
+    cms: { siteContent },
+  } = useVanvitaCms();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const storyRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -524,7 +528,7 @@ export function SanctuaryScrollStory({
                 transition={{ duration: 0.85, ease: WELLNESS_EASE }}
                 className="font-display tracking-[0.16em] uppercase text-[12px] font-semibold text-[#752D43] mb-4 bg-white/75 backdrop-blur-md px-4 py-1.5 rounded-full inline-block border border-[#D8CEC4]/60 shadow-xs"
               >
-                VANVITA Wellbeing · Live in Europe &amp; the USA
+                {siteContent.heroBadge}
               </motion.p>
 
               <motion.h1
@@ -533,11 +537,11 @@ export function SanctuaryScrollStory({
                 transition={{ duration: 0.95, delay: 0.08, ease: WELLNESS_EASE }}
                 className="font-serif text-[46px] sm:text-[64px] lg:text-[78px] font-normal text-[#752D43] leading-[1.04] tracking-[-0.015em] mb-5 drop-shadow-[0_1px_3px_rgba(255,255,255,0.9)]"
               >
-                Vanvita{' '}
+                {siteContent.heroHeadlineStart}{' '}
                 <span className="font-cursive text-[66px] sm:text-[88px] lg:text-[104px] text-[#E8508A] font-normal leading-none inline-block -mb-2">
-                  wellbeing
+                  {siteContent.heroHeadlineAccent}
                 </span>{' '}
-                for life
+                {siteContent.heroHeadlineEnd}
               </motion.h1>
 
               <motion.p
@@ -546,9 +550,7 @@ export function SanctuaryScrollStory({
                 transition={{ duration: 0.9, delay: 0.18, ease: WELLNESS_EASE }}
                 className="font-sans-clean text-[16px] sm:text-[18px] leading-[1.65] text-[#3B2314] max-w-[560px] mx-auto mb-7 font-normal bg-white/50 backdrop-blur-[10px] py-2.5 px-5 rounded-2xl border border-white/60 shadow-xs"
               >
-                Expert-led yoga, meditation, breathwork, corporate burnout support, and HerWAY
-                postpartum guidance—live online for Europe and the USA, and through retreats in
-                India.
+                {siteContent.heroSubtitle}
               </motion.p>
 
               <motion.div
@@ -564,7 +566,7 @@ export function SanctuaryScrollStory({
                   onClick={onBookFreeIntro}
                   className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-[14.5px] font-medium text-[#F2EAE5] bg-[#752D43] hover:bg-[#5A1E31] rounded-full ember-card-shadow transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[46px]"
                 >
-                  <span>Book Free Intro Session</span>
+                  <span>{siteContent.heroPrimaryCta}</span>
                   <ArrowRight className="w-4 h-4" />
                 </motion.button>
 
@@ -582,7 +584,7 @@ export function SanctuaryScrollStory({
                   }}
                   className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-[14.5px] font-medium text-[#51372E] bg-white hover:bg-[#F2EAE5] border border-[#D8CEC4] rounded-full soft-card-shadow transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[46px]"
                 >
-                  <span>Find My Yoga &amp; Specialist</span>
+                  <span>{siteContent.heroSecondaryCta}</span>
                 </motion.button>
               </motion.div>
 

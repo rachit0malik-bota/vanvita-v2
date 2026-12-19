@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { motion } from 'motion/react';
-import { MASTER_TEACHERS, RETREAT_RESIDENCIES } from '../data/vanvitaData';
+import { useVanvitaCms } from '../context/VanvitaCmsContext';
+import { RETREAT_RESIDENCIES } from '../data/vanvitaData';
 import { RetreatFocus } from '../types/vanvita';
 import { ResilientImage } from './ResilientImage';
 import { RevealOnScroll, SectionEntrance } from './RevealOnScroll';
@@ -22,6 +23,9 @@ export function RetreatExplorer({
   externalSelectedRetreatId,
   onRequestSuiteHold,
 }: RetreatExplorerProps) {
+  const {
+    cms: { specialists },
+  } = useVanvitaCms();
   const [focusFilter, setFocusFilter] = useState<'All' | RetreatFocus>('All');
   const [activeRetreatId, setActiveRetreatId] = useState<string>(RETREAT_RESIDENCIES[0].id);
   const [activeDayIndex, setActiveDayIndex] = useState<number>(0);
@@ -73,7 +77,7 @@ export function RetreatExplorer({
   };
 
   const activeDay = activeRetreat.itinerary[activeDayIndex] || activeRetreat.itinerary[0];
-  const leadMaster = MASTER_TEACHERS.find((m) => m.id === activeRetreat.leadMasterId);
+  const leadMaster = specialists.find((m) => m.id === activeRetreat.leadMasterId);
   const activeSuite =
     activeRetreat.suites.find((s) => s.id === selectedSuiteId) || activeRetreat.suites[0];
 

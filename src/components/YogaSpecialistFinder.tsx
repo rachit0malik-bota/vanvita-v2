@@ -10,10 +10,8 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-  computeYogaFinderRecommendation,
-  MASTER_TEACHERS,
-} from '../data/vanvitaData';
+import { useVanvitaCms } from '../context/VanvitaCmsContext';
+import { computeYogaFinderRecommendation } from '../data/vanvitaData';
 import {
   PageRoute,
   YogaFinderAnswers,
@@ -216,6 +214,9 @@ export function YogaSpecialistFinder({
   onBookRecommendation,
   onNavigate,
 }: YogaSpecialistFinderProps) {
+  const {
+    cms: { specialists, yogaStyles, siteContent },
+  } = useVanvitaCms();
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<YogaFinderAnswers>(INITIAL_ANSWERS);
   const [recommendation, setRecommendation] =
@@ -234,7 +235,9 @@ export function YogaSpecialistFinder({
     if (stepIndex < FINDER_STEPS.length - 1) {
       setStepIndex((prev) => prev + 1);
     } else {
-      setRecommendation(computeYogaFinderRecommendation(updated));
+      setRecommendation(
+        computeYogaFinderRecommendation(updated, yogaStyles, specialists)
+      );
     }
   };
 
@@ -245,8 +248,8 @@ export function YogaSpecialistFinder({
   };
 
   const matchedMaster = recommendation
-    ? MASTER_TEACHERS.find((m) => m.id === recommendation.specialistId) ||
-      MASTER_TEACHERS[0]
+    ? specialists.find((m) => m.id === recommendation.specialistId) ||
+      specialists[0]
     : null;
 
   return (
@@ -256,18 +259,17 @@ export function YogaSpecialistFinder({
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="inline-flex items-center gap-1.5 font-display tracking-[0.18em] uppercase text-[11.5px] font-semibold text-[#752D43] bg-[#FBF0F2] border border-[#752D43]/20 px-4 py-1.5 rounded-full mb-4">
               <Sparkles className="w-3.5 h-3.5 text-[#E8508A]" />
-              <span>Auto Yoga Helper · 5-Step Finder</span>
+              <span>{siteContent.finderEyebrow}</span>
             </span>
             <h2 className="font-serif text-[34px] sm:text-[46px] font-normal leading-[1.08] tracking-[-0.02em] text-[#3B2314] mb-3">
-              Find the right yoga form &amp;{' '}
+              {siteContent.finderTitlePrefix}{' '}
               <span className="font-cursive text-[48px] sm:text-[62px] text-[#E8508A] font-normal leading-none">
-                specialist
+                {siteContent.finderTitleAccent}
               </span>{' '}
-              for you.
+              {siteContent.finderTitleSuffix}
             </h2>
             <p className="text-[15.5px] leading-[1.65] text-[#6E5343]">
-              Answer five quick questions about your body and mind—we match you to a
-              dedicated VANVITA teacher, yoga style, and guided pathway.
+              {siteContent.finderSubtitle}
             </p>
           </div>
         </RevealOnScroll>
@@ -411,7 +413,13 @@ export function YogaSpecialistFinder({
                             if (stepIndex < FINDER_STEPS.length - 1) {
                               setStepIndex((prev) => prev + 1);
                             } else {
-                              setRecommendation(computeYogaFinderRecommendation(answers));
+                              setRecommendation(
+                                computeYogaFinderRecommendation(
+                                  answers,
+                                  yogaStyles,
+                                  specialists
+                                )
+                              );
                             }
                           }}
                           className="inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-medium text-[#FAF6F3] bg-[#752D43] hover:bg-[#5A1E31] rounded-full transition-colors cursor-pointer"

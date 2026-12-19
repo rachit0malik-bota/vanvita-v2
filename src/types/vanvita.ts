@@ -5,8 +5,10 @@ export type PageRoute =
   | 'experts'
   | 'schedule'
   | 'business'
+  | 'blog'
   | 'about'
-  | 'concierge';
+  | 'concierge'
+  | 'admin';
 
 export type InquiryType =
   | 'free-intro'
@@ -272,6 +274,62 @@ export interface ConciergeDraft {
   contextLabel?: string;
   prefilledNotes?: string;
   reschedulingInquiryId?: string;
+}
+
+export type BlogCategory =
+  | 'Breathwork'
+  | 'Mind & Nervous System'
+  | 'Posture & Mobility'
+  | 'HerWAY Motherhood'
+  | 'Retreats & Philosophy';
+
+export interface BlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  category: BlogCategory;
+  excerpt: string;
+  content: string;
+  coverImage: string;
+  coverAlt: string;
+  authorMasterId: string;
+  publishedDate: string;
+  readTime: string;
+  featured?: boolean;
+  published: boolean;
+}
+
+export interface SiteContentConfig {
+  heroBadge: string;
+  heroHeadlineStart: string;
+  heroHeadlineAccent: string;
+  heroHeadlineEnd: string;
+  heroSubtitle: string;
+  heroPrimaryCta: string;
+  heroSecondaryCta: string;
+  finderEyebrow: string;
+  finderTitlePrefix: string;
+  finderTitleAccent: string;
+  finderTitleSuffix: string;
+  finderSubtitle: string;
+  directoryEyebrow: string;
+  directoryTitlePrefix: string;
+  directoryTitleAccent: string;
+  directoryTitleSuffix: string;
+  contactEmail: string;
+  contactRegions: string;
+  footerTagline: string;
+  footerScript: string;
+  adminPasscode: string;
+}
+
+export interface VanvitaCmsData {
+  specialists: MasterTeacher[];
+  yogaStyles: YogaStyleOffer[];
+  programmes: OnlineProgramme[];
+  faqs: FaqItem[];
+  blogPosts: BlogPost[];
+  siteContent: SiteContentConfig;
 }
 
 export interface SavedInquiry {

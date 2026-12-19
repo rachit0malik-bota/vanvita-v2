@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-  MASTER_TEACHERS,
-  YOGA_STYLES,
-} from '../data/vanvitaData';
+import { useVanvitaCms } from '../context/VanvitaCmsContext';
 import { PageRoute, YogaStyleCategory } from '../types/vanvita';
 import { RevealOnScroll, SectionEntrance } from './RevealOnScroll';
 
@@ -110,11 +107,14 @@ export function YogaStylesDirectory({
   onSelectStyle,
   onNavigate,
 }: YogaStylesDirectoryProps) {
+  const {
+    cms: { yogaStyles, specialists, siteContent },
+  } = useVanvitaCms();
   const [activeTab, setActiveTab] = useState<'styles' | 'programmes'>('styles');
   const [selectedCategory, setSelectedCategory] =
     useState<YogaStyleCategory>('Foundation & flow');
 
-  const visibleStyles = YOGA_STYLES.filter(
+  const visibleStyles = yogaStyles.filter(
     (s) => s.category === selectedCategory
   );
   const categoryMeta = STYLE_CATEGORIES.find((c) => c.id === selectedCategory);
@@ -126,14 +126,14 @@ export function YogaStylesDirectory({
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-9">
             <div className="max-w-2xl">
               <p className="text-[13px] font-medium text-[#752D43] mb-2">
-                Curated Curriculum · 13 Styles &amp; Pathways
+                {siteContent.directoryEyebrow}
               </p>
               <h2 className="font-serif text-[32px] sm:text-[42px] font-normal leading-[1.1] tracking-[-0.02em] text-[#3B2314]">
-                Every practice,{' '}
+                {siteContent.directoryTitlePrefix}{' '}
                 <span className="font-cursive text-[46px] sm:text-[58px] text-[#752D43] font-normal leading-none">
-                  clearly
+                  {siteContent.directoryTitleAccent}
                 </span>{' '}
-                organised.
+                {siteContent.directoryTitleSuffix}
               </h2>
             </div>
 
@@ -211,7 +211,7 @@ export function YogaStylesDirectory({
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {visibleStyles.map((style) => {
-                  const master = MASTER_TEACHERS.find(
+                  const master = specialists.find(
                     (m) => m.id === style.recommendedMasterId
                   );
                   return (

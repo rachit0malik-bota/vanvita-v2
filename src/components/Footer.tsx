@@ -1,3 +1,4 @@
+import { useVanvitaCms } from '../context/VanvitaCmsContext';
 import { PageRoute } from '../types/vanvita';
 import { VanvitaLogo } from './VanvitaLogo';
 
@@ -6,6 +7,10 @@ interface FooterProps {
 }
 
 export function Footer({ onNavigate }: FooterProps) {
+  const {
+    cms: { siteContent },
+  } = useVanvitaCms();
+
   return (
     <footer className="bg-[#F2EAE5] border-t border-[#D8CEC4] mt-10">
       <div className="max-w-6xl mx-auto px-6 py-16">
@@ -22,9 +27,7 @@ export function Footer({ onNavigate }: FooterProps) {
               </span>
             </button>
             <p className="text-[14px] leading-[1.7] text-[#72584D] max-w-sm">
-              Expert-led wellness for individuals, companies, and new mothers—delivered live online
-              at times that suit Europe and the USA, and through retreats in India with licensed
-              partners.
+              {siteContent.footerTagline}
             </p>
           </div>
 
@@ -68,6 +71,13 @@ export function Footer({ onNavigate }: FooterProps) {
               </button>
               <button
                 type="button"
+                onClick={() => onNavigate('blog')}
+                className="hover:text-[#752D43] transition-colors cursor-pointer"
+              >
+                VANVITA Journal
+              </button>
+              <button
+                type="button"
                 onClick={() => onNavigate('about')}
                 className="hover:text-[#752D43] transition-colors cursor-pointer"
               >
@@ -78,8 +88,8 @@ export function Footer({ onNavigate }: FooterProps) {
 
           <div className="md:col-span-4 space-y-2.5 text-[14px]">
             <p className="text-[12px] text-[#752D43] font-medium mb-3">Live Regions & Contact</p>
-            <p className="text-[#51372E]">Europe (GMT / CET) · USA (EST / PST)</p>
-            <p className="text-[#72584D]">hello@vanvitawellbeing.com</p>
+            <p className="text-[#51372E]">{siteContent.contactRegions}</p>
+            <p className="text-[#72584D]">{siteContent.contactEmail}</p>
             <button
               type="button"
               onClick={() => onNavigate('concierge')}
@@ -91,9 +101,19 @@ export function Footer({ onNavigate }: FooterProps) {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[12px] text-[#8A7367]">
-          <p>© {new Date().getFullYear()} VANVITA Wellbeing. Wellbeing, made personal.</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p>© {new Date().getFullYear()} VANVITA Wellbeing. Wellbeing, made personal.</p>
+            <span>·</span>
+            <button
+              type="button"
+              onClick={() => onNavigate('admin')}
+              className="text-[#752D43] hover:underline font-medium cursor-pointer"
+            >
+              Studio Admin Panel
+            </button>
+          </div>
           <p className="font-cursive text-[24px] text-[#752D43] leading-none">
-            Live well. Live fully.
+            {siteContent.footerScript}
           </p>
         </div>
       </div>

@@ -7,12 +7,12 @@ import {
   X,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useVanvitaCms } from '../context/VanvitaCmsContext';
 import {
   BUSINESS_PROGRAMS,
   COACHING_DISCIPLINES,
   CONSULTATION_UTC_HOURS,
   GLOBAL_TIMEZONES,
-  MASTER_TEACHERS,
   RETREAT_RESIDENCIES,
 } from '../data/vanvitaData';
 import {
@@ -80,6 +80,9 @@ export function ConsultationConcierge({
   onSubmitInquiry,
   onOpenInquiries,
 }: ConsultationConciergeProps) {
+  const {
+    cms: { specialists },
+  } = useVanvitaCms();
   const detectedLocalTz = useMemo(() => getBrowserTimezone(), []);
   const timezoneOptions = useMemo(() => {
     const hasLocal = GLOBAL_TIMEZONES.some((tz) => tz.iana === detectedLocalTz.iana);
@@ -95,7 +98,7 @@ export function ConsultationConcierge({
     draft.disciplineId || COACHING_DISCIPLINES[0].id
   );
   const [selectedMasterId, setSelectedMasterId] = useState<string>(
-    draft.masterId || MASTER_TEACHERS[0].id
+    draft.masterId || specialists[0]?.id || 'ananya-deshmukh'
   );
   const [selectedRetreatId, setSelectedRetreatId] = useState<string>(
     draft.retreatId || RETREAT_RESIDENCIES[0].id
@@ -241,7 +244,7 @@ export function ConsultationConcierge({
     });
 
     const discipline = COACHING_DISCIPLINES.find((d) => d.id === selectedDisciplineId);
-    const master = MASTER_TEACHERS.find((m) => m.id === selectedMasterId);
+    const master = specialists.find((m) => m.id === selectedMasterId);
     const suite = activeRetreat.suites.find((s) => s.id === selectedSuiteId);
     const businessProgram = BUSINESS_PROGRAMS.find((b) => b.id === selectedBusinessProgramId);
 
@@ -662,7 +665,7 @@ export function ConsultationConcierge({
                           onChange={(e) => setSelectedMasterId(e.target.value)}
                           className="w-full px-4 py-3 text-[14px] text-[#51372E] bg-[#F2EAE5] border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none"
                         >
-                          {MASTER_TEACHERS.map((m) => (
+                          {specialists.map((m) => (
                             <option key={m.id} value={m.id}>
                               {m.name} ({m.baseCity})
                             </option>
@@ -713,7 +716,7 @@ export function ConsultationConcierge({
                           onChange={(e) => setSelectedMasterId(e.target.value)}
                           className="w-full px-4 py-3 text-[14px] text-[#51372E] bg-[#F2EAE5] border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none"
                         >
-                          {MASTER_TEACHERS.map((m) => (
+                          {specialists.map((m) => (
                             <option key={m.id} value={m.id}>
                               {m.name} ({m.baseCity})
                             </option>
@@ -757,7 +760,7 @@ export function ConsultationConcierge({
                           onChange={(e) => setSelectedMasterId(e.target.value)}
                           className="w-full px-4 py-3 text-[14px] text-[#51372E] bg-[#F2EAE5] border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none"
                         >
-                          {MASTER_TEACHERS.map((m) => (
+                          {specialists.map((m) => (
                             <option key={m.id} value={m.id}>
                               {m.name} ({m.baseCity})
                             </option>
@@ -801,7 +804,7 @@ export function ConsultationConcierge({
                           onChange={(e) => setSelectedMasterId(e.target.value)}
                           className="w-full px-4 py-3 text-[14px] text-[#51372E] bg-[#F2EAE5] border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none"
                         >
-                          {MASTER_TEACHERS.map((m) => (
+                          {specialists.map((m) => (
                             <option key={m.id} value={m.id}>
                               {m.name} ({m.baseCity})
                             </option>

@@ -16,6 +16,7 @@ const NAV_ITEMS: Array<{ label: string; page: PageRoute }> = [
   { label: 'HerWAY', page: 'herway' },
   { label: 'Our Experts', page: 'experts' },
   { label: 'Schedule', page: 'schedule' },
+  { label: 'Journal', page: 'blog' },
   { label: 'About', page: 'about' },
 ];
 

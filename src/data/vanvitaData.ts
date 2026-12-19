@@ -1,4 +1,5 @@
 import {
+  BlogPost,
   BusinessProgram,
   ClientTestimonial,
   CoachingDiscipline,
@@ -11,7 +12,9 @@ import {
   PracticeBlueprint,
   PracticeGuide,
   RetreatResidency,
+  SiteContentConfig,
   TimezoneOption,
+  VanvitaCmsData,
   YogaFinderAnswers,
   YogaFinderRecommendation,
   YogaStyleOffer,
@@ -1464,19 +1467,34 @@ const styleById = (id: string): YogaStyleOffer =>
   YOGA_STYLES.find((s) => s.id === id) || YOGA_STYLES[0];
 
 export function computeYogaFinderRecommendation(
-  answers: YogaFinderAnswers
+  answers: YogaFinderAnswers,
+  stylesSource: YogaStyleOffer[] = YOGA_STYLES,
+  specialistsSource: MasterTeacher[] = MASTER_TEACHERS
 ): YogaFinderRecommendation {
   const { physicalNeed, mentalNeed, practiceTempo, lifeRhythm, regionMode } = answers;
+  const pickStyle = (id: string) =>
+    stylesSource.find((s) => s.id === id) ||
+    YOGA_STYLES.find((s) => s.id === id) ||
+    stylesSource[0] ||
+    YOGA_STYLES[0];
+  const resolveSpecialistId = (preferredId: string, style: YogaStyleOffer) => {
+    if (specialistsSource.some((m) => m.id === preferredId)) return preferredId;
+    if (specialistsSource.some((m) => m.id === style.recommendedMasterId)) {
+      return style.recommendedMasterId;
+    }
+    return specialistsSource[0]?.id || preferredId;
+  };
 
   // 1. Postpartum path (HerWAY supervised pilot)
   if (physicalNeed === 'postpartum-recovery') {
+    const primary = pickStyle('prenatal-postpartum');
     return {
-      primaryStyle: styleById('prenatal-postpartum'),
+      primaryStyle: primary,
       complementaryPractice:
-        mentalNeed === 'sleep-rest' ? styleById('yoga-nidra') : styleById('restorative'),
-      specialistId: 'clara-lindqvist',
+        mentalNeed === 'sleep-rest' ? pickStyle('yoga-nidra') : pickStyle('restorative'),
+      specialistId: resolveSpecialistId('clara-lindqvist', primary),
       specialistReason:
-        'Clara leads VANVITA’s supervised HerWAY pathway across European & US hours, guiding gentle rebuilding with deep care and zero rush.',
+        'Guides VANVITA’s supervised HerWAY pathway across European & US hours with gentle rebuilding, patience, and zero rush.',
       programTitle: 'HerWAY Postpartum Wellbeing Pilot',
       programCategory: 'HerWAY Pathway',
       programCadence: 'Intimate supervised pilot · 2 gentle live sessions weekly + short rest audios',
@@ -1491,12 +1509,13 @@ export function computeYogaFinderRecommendation(
 
   // 2. Corporate burnout / office team / retreat path
   if (lifeRhythm === 'corporate-retreat' && regionMode === 'india-retreat') {
+    const primary = pickStyle('restorative');
     return {
-      primaryStyle: styleById('restorative'),
-      complementaryPractice: styleById('pranayama'),
-      specialistId: 'ananya-deshmukh',
+      primaryStyle: primary,
+      complementaryPractice: pickStyle('pranayama'),
+      specialistId: resolveSpecialistId('ananya-deshmukh', primary),
       specialistReason:
-        'Ananya brings 19 years of Pune, Mysore, and London teaching together to host restorative small-group retreats in India through licensed partners.',
+        'Brings deep classical roots and European teaching clarity together to host restorative small-group retreats in India through licensed partners.',
       programTitle: 'Retreats in India (4 to 7 Nights)',
       programCategory: 'Corporate & India Retreats',
       programCadence: 'Seasonal 4–7 night residency via vetted licensed local partners',
@@ -1510,13 +1529,14 @@ export function computeYogaFinderRecommendation(
   }
 
   if (lifeRhythm === 'corporate-retreat') {
+    const primary =
+      physicalNeed === 'desk-posture' ? pickStyle('desk-chair') : pickStyle('restorative');
     return {
-      primaryStyle:
-        physicalNeed === 'desk-posture' ? styleById('desk-chair') : styleById('restorative'),
-      complementaryPractice: styleById('guided-breathwork'),
-      specialistId: 'mateo-valdes',
+      primaryStyle: primary,
+      complementaryPractice: pickStyle('guided-breathwork'),
+      specialistId: resolveSpecialistId('mateo-valdes', primary),
       specialistReason:
-        'Mateo leads VANVITA’s Europe & US burnout-prevention pilots, translating practical desk mobility and breathwork into measurable team resilience.',
+        'Leads VANVITA’s Europe & US burnout-prevention pilots, translating practical desk mobility and breathwork into measurable team resilience.',
       programTitle: 'Burnout-Prevention Programme & Workshops',
       programCategory: 'Corporate & India Retreats',
       programCadence: '6–8 week paid burnout pilot ($4,800+) or 60–90 min team workshops',
@@ -1534,13 +1554,14 @@ export function computeYogaFinderRecommendation(
     mentalNeed === 'sleep-rest' ||
     (mentalNeed === 'stress-burnout' && practiceTempo === 'restorative-still')
   ) {
+    const primary =
+      physicalNeed === 'tension-flexibility' ? pickStyle('yin') : pickStyle('restorative');
     return {
-      primaryStyle:
-        physicalNeed === 'tension-flexibility' ? styleById('yin') : styleById('restorative'),
-      complementaryPractice: styleById('yoga-nidra'),
-      specialistId: 'kenji-takahashi',
+      primaryStyle: primary,
+      complementaryPractice: pickStyle('yoga-nidra'),
+      specialistId: resolveSpecialistId('kenji-takahashi', primary),
       specialistReason:
-        'With 22 years of breathwork and Yoga Nidra study in Zurich & Japan, Kenji specializes in quieting high-output minds for deeper evening rest.',
+        'Specializes in breathwork, restorative stillness, and Yoga Nidra to quiet high-output minds for deeper evening rest.',
       programTitle: '21-Day Challenge: Steady Energy & Nervous System Calm',
       programCategory: 'Guided Programmes',
       programCadence: '3 live EU/US sessions weekly + daily 10-min evening wind-down audio',
@@ -1560,21 +1581,24 @@ export function computeYogaFinderRecommendation(
   ) {
     const useTherapeutic = lifeRhythm === 'deep-1on1' && mentalNeed === 'stress-burnout';
     const primary = useTherapeutic
-      ? styleById('therapeutic')
+      ? pickStyle('therapeutic')
       : lifeRhythm === 'quick-morning'
-        ? styleById('desk-chair')
-        : styleById('iyengar');
+        ? pickStyle('desk-chair')
+        : pickStyle('iyengar');
 
     return {
       primaryStyle: primary,
       complementaryPractice:
         mentalNeed === 'focus-clarity'
-          ? styleById('pranayama')
-          : styleById('guided-breathwork'),
-      specialistId: useTherapeutic ? 'clara-lindqvist' : 'ananya-deshmukh',
+          ? pickStyle('pranayama')
+          : pickStyle('guided-breathwork'),
+      specialistId: resolveSpecialistId(
+        useTherapeutic ? 'clara-lindqvist' : 'ananya-deshmukh',
+        primary
+      ),
       specialistReason: useTherapeutic
-        ? 'Clara crafts gentle, teacher-led therapeutic 1:1 sessions adapted around your personal body comfort and emotional load.'
-        : 'Ananya specialises in Iyengar-informed posture alignment and practical 1:1 spinal decompression for long desk schedules.',
+        ? 'Crafts gentle, teacher-led therapeutic 1:1 sessions adapted around your personal body comfort and emotional load.'
+        : 'Specialises in Iyengar-informed posture alignment and practical 1:1 spinal decompression for long desk schedules.',
       programTitle:
         lifeRhythm === 'deep-1on1'
           ? 'One-to-One Personal Wellbeing Coaching'
@@ -1595,14 +1619,15 @@ export function computeYogaFinderRecommendation(
 
   // 5. Breathwork focus & cognitive clarity
   if (practiceTempo === 'breath-focused' || mentalNeed === 'focus-clarity') {
+    const primary =
+      physicalNeed === 'fatigue-stamina' ? pickStyle('vinyasa') : pickStyle('hatha');
     return {
-      primaryStyle:
-        physicalNeed === 'fatigue-stamina' ? styleById('vinyasa') : styleById('hatha'),
+      primaryStyle: primary,
       complementaryPractice:
-        lifeRhythm === 'quick-morning' ? styleById('guided-breathwork') : styleById('pranayama'),
-      specialistId: 'kenji-takahashi',
+        lifeRhythm === 'quick-morning' ? pickStyle('guided-breathwork') : pickStyle('pranayama'),
+      specialistId: resolveSpecialistId('kenji-takahashi', primary),
       specialistReason:
-        'Kenji blends classical Pranayama and calm mindfulness into crisp, practical EU/US sessions built for sharp daytime focus.',
+        'Blends classical Pranayama and calm mindfulness into crisp, practical EU/US sessions built for sharp daytime focus.',
       programTitle:
         lifeRhythm === 'quick-morning'
           ? '7-Day Reset: Morning Breath & Mobility Foundation'
@@ -1624,14 +1649,21 @@ export function computeYogaFinderRecommendation(
   // 6. Energy, stamina & disciplined progression (Vinyasa / Ashtanga)
   if (physicalNeed === 'fatigue-stamina' || practiceTempo === 'energising-flow') {
     const isCohort = lifeRhythm === 'deep-1on1' || mentalNeed === 'consistency-balance';
+    const primary =
+      isCohort && practiceTempo === 'slow-alignment'
+        ? pickStyle('ashtanga')
+        : pickStyle('vinyasa');
     return {
-      primaryStyle: isCohort && practiceTempo === 'slow-alignment' ? styleById('ashtanga') : styleById('vinyasa'),
-      complementaryPractice: styleById('meditation'),
-      specialistId: regionMode === 'usa-online' ? 'mateo-valdes' : 'ananya-deshmukh',
+      primaryStyle: primary,
+      complementaryPractice: pickStyle('meditation'),
+      specialistId: resolveSpecialistId(
+        regionMode === 'usa-online' ? 'mateo-valdes' : 'ananya-deshmukh',
+        primary
+      ),
       specialistReason:
         regionMode === 'usa-online'
-          ? 'Mateo leads dynamic US-friendly energy cohorts and 30-day stamina pathways that fit busy North American schedules.'
-          : 'Ananya guides fluid, breath-led Vinyasa and foundational Ashtanga progressions that build strength without burnout.',
+          ? 'Leads dynamic US-friendly energy cohorts and 30-day stamina pathways that fit busy North American schedules.'
+          : 'Guides fluid, breath-led Vinyasa and foundational Ashtanga progressions that build strength without burnout.',
       programTitle: isCohort
         ? '4 to 12 Week Cohorts: Guided Personal Transformation'
         : '30-Day Pathway: Posture, Breath & Sustainable Stamina',
@@ -1650,12 +1682,13 @@ export function computeYogaFinderRecommendation(
 
   // 7. Gentle flexibility & unwinding (Yin / Hatha)
   if (physicalNeed === 'tension-flexibility') {
+    const primary = pickStyle('yin');
     return {
-      primaryStyle: styleById('yin'),
-      complementaryPractice: styleById('meditation'),
-      specialistId: 'clara-lindqvist',
+      primaryStyle: primary,
+      complementaryPractice: pickStyle('meditation'),
+      specialistId: resolveSpecialistId('clara-lindqvist', primary),
       specialistReason:
-        'Clara pairs unhurried Yin floor holds with calm mindfulness so tight hips, hamstrings, and stiff minds soften together.',
+        'Pairs unhurried Yin floor holds with calm mindfulness so tight hips, hamstrings, and stiff minds soften together.',
       programTitle: '21-Day Challenge: Steady Energy & Nervous System Calm',
       programCategory: 'Guided Programmes',
       programCadence: '3 live EU/US sessions weekly + daily restorative audio',
@@ -1669,12 +1702,13 @@ export function computeYogaFinderRecommendation(
   }
 
   // 8. Default / Beginner Foundation & Daily Routine (Hatha + Guided Breathwork)
+  const primary = pickStyle('hatha');
   return {
-    primaryStyle: styleById('hatha'),
-    complementaryPractice: styleById('guided-breathwork'),
-    specialistId: 'ananya-deshmukh',
+    primaryStyle: primary,
+    complementaryPractice: pickStyle('guided-breathwork'),
+    specialistId: resolveSpecialistId('ananya-deshmukh', primary),
     specialistReason:
-      'Ananya welcomes newcomers with crystal-clear posture cues, warm pacing, and practical daily foundations across EU & US times.',
+      'Welcomes newcomers with crystal-clear posture cues, warm pacing, and practical daily foundations across EU & US times.',
     programTitle:
       lifeRhythm === 'quick-morning'
         ? '7-Day Reset: Morning Breath & Mobility Foundation'
@@ -1693,4 +1727,143 @@ export function computeYogaFinderRecommendation(
     inquiryType: 'free-intro',
   };
 }
+
+export const INITIAL_BLOG_POSTS: BlogPost[] = [
+  {
+    id: 'blog-breath-446',
+    title: 'Why a 4-4-6 Breath Cadence Resets Your Nervous System in Three Minutes',
+    slug: 'why-446-breath-resets-nervous-system',
+    category: 'Breathwork',
+    excerpt:
+      'Between back-to-back calls across London and New York, lengthening the exhale tells your autonomic system it is safe to stand down—no mat required.',
+    content: `Most working days do not collapse from lack of effort—they fray because the nervous system never gets a clear signal that a stressful moment has ended. You close one demanding call, open another tab, and carry residual tension straight into dinner and sleep.
+
+In VANVITA’s guided breathwork sessions, one of the simplest protocols we teach is the 4-4-6 cadence: inhale gently through the nose for 4 counts, hold effortlessly at the top for 4 counts, and exhale smoothly for 6 counts.
+
+Why the longer exhale matters:
+When your out-breath lasts slightly longer than your in-breath, vagal tone rises naturally, slowing resting heart rate and easing shoulder-girdle tension. Five calm cycles take barely three minutes—ideal right before a presentation or as you shut your laptop at the end of the day.
+
+How to practise safely today:
+1. Sit tall with both feet resting evenly on the floor and soften your jaw.
+2. Breathe softly through the nose without forcing chest expansion; let the lower ribs widen laterally.
+3. Keep the 4-count pause light and relaxed—never strained. If holding feels tight, shift straight to a gentle 4-in, 6-out rhythm.
+
+Inside our 7-Day Morning Breath & Mobility Reset, we pair this respiratory anchor with twenty minutes of unhurried spinal awakening so clarity starts before your inbox opens.`,
+    coverImage: LIBRARY_NADI_IMAGE,
+    coverAlt: 'Teacher guiding Nadi Shodhana alternate-nostril breathwork in natural light',
+    authorMasterId: 'kenji-takahashi',
+    publishedDate: 'Dec 12, 2026',
+    readTime: '4 min read',
+    featured: true,
+    published: true,
+  },
+  {
+    id: 'blog-iyengar-desk-posture',
+    title: 'Decompressing the Desk Spine: Three Iyengar Principles for Long Workdays',
+    slug: 'decompressing-desk-spine-iyengar-principles',
+    category: 'Posture & Mobility',
+    excerpt:
+      'When shoulders round toward a screen for eight hours, passive stretching rarely holds. Precision alignment and simple props restore lasting ease.',
+    content: `Hours spent leaning subtly forward toward a laptop compress the front of the hip flexors and lock the upper thoracic spine. Many people try to fix stiffness with aggressive forward folds—which often strain the lower back further.
+
+In Iyengar-inspired coaching at VANVITA, we start with alignment and support rather than force. Using a folded blanket, bolster, or strap gives joints clear feedback so muscles can genuinely lengthen.
+
+Three quiet desk habits to reclaim spinal length:
+1. Lift from the sternum, not the chin: Instead of pulling your shoulder blades tightly back, gently broaden the collarbones while keeping the back of the neck long.
+2. Unlock the thoracic ribcage: Seated twists done slowly on an exhale hydrate stiff intervertebral discs and restore easy breathing depth.
+3. Prop your restorative rest: Ten minutes over a lengthwise bolster after work reverses hours of forward slump while calming a busy mind.
+
+If lower-back stiffness or neck tension has built up over months, pairing 1-on-1 alignment guidance with short midday desk & chair sequences builds durable posture without exhaustion.`,
+    coverImage: LIBRARY_SOMATIC_IMAGE,
+    coverAlt: 'Somatic spinal alignment and breathwork practice inside a warm pavilion',
+    authorMasterId: 'ananya-deshmukh',
+    publishedDate: 'Dec 06, 2026',
+    readTime: '5 min read',
+    featured: false,
+    published: true,
+  },
+  {
+    id: 'blog-herway-gentle-return',
+    title: 'Returning to Movement After Birth: Why Slow Breath Comes Before Intensity',
+    slug: 'herway-returning-to-movement-after-birth',
+    category: 'HerWAY Motherhood',
+    excerpt:
+      'Inside HerWAY, postpartum wellbeing is never a race back to old intensity—it begins with breath comfort, rested shoulders, and tiny realistic windows.',
+    content: `New mothers rarely need another demanding schedule added to an already full week. Interrupted sleep, feeding postures, and constant holding reshape breathing patterns and tighten the upper back and hips.
+
+That is why VANVITA created HerWAY as an intimate, closely supervised wellbeing pilot rather than a standard fitness class. Every session honours your day as it actually feels.
+
+Three pillars we honour inside HerWAY:
+• Breath first, always: Reconnecting gently with the diaphragm and pelvic floor through quiet, unhurried exhalations restores calm energy without draining depleted reserves.
+• Prop-supported comfort: Linen bolsters and folded blankets soften tight shoulders and offer twenty minutes of genuine physical rest.
+• Built for Europe & USA rhythms: Sessions sit gently within daytime windows, supported by short recorded audio cues whenever rest calls instead.
+
+HerWAY sits alongside your personal healthcare providers as a calm, teacher-led space for everyday nervous-system care and unhurried bodily kindness.`,
+    coverImage: HERWAY_SANCTUARY_IMAGE,
+    coverAlt: 'Calm seated HerWAY postpartum wellbeing practice in soft natural light',
+    authorMasterId: 'clara-lindqvist',
+    publishedDate: 'Nov 28, 2026',
+    readTime: '4 min read',
+    featured: false,
+    published: true,
+  },
+  {
+    id: 'blog-burnout-india-retreats',
+    title: 'From Screen Fatigue to Sustainable Rhythm: Designing True Rest for Teams',
+    slug: 'from-screen-fatigue-to-sustainable-rhythm',
+    category: 'Retreats & Philosophy',
+    excerpt:
+      'Why one-off wellness perks fade quickly—and how structured 6-to-8 week burnout pilots and licensed retreats in India create habits that stick.',
+    content: `Wellbeing programmes fail teams when they feel disconnected from real schedules. A single inspirational talk rarely shifts burnout when deadlines stay relentless across London, Zurich, and New York.
+
+At VANVITA, our corporate pathway starts with measurable, practical touchpoints: short 15-to-45 minute live desk mobility and breathwork slots scheduled cleanly across European and US time zones during an initial 6-to-8 week paid burnout-prevention pilot.
+
+And when leadership teams step away together on a 4-to-7 night retreat in India—hosted exclusively through our vetted, licensed local retreat partners—the emphasis stays grounded: dawn pranayama, restorative yoga, nourishing seasonal food, and practical evening habits attendees actually carry home.
+
+Wellbeing is not an escape from real life; it is the daily rhythm that lets you meet work and rest with steady clarity.`,
+    coverImage: INDIA_RETREAT_IMAGE,
+    coverAlt: 'Warm sunlit retreat sanctuary courtyard surrounded by tranquil greenery',
+    authorMasterId: 'mateo-valdes',
+    publishedDate: 'Nov 19, 2026',
+    readTime: '5 min read',
+    featured: false,
+    published: true,
+  },
+];
+
+export const DEFAULT_SITE_CONTENT: SiteContentConfig = {
+  heroBadge: 'VANVITA Wellbeing · Live in Europe & the USA',
+  heroHeadlineStart: 'Vanvita',
+  heroHeadlineAccent: 'wellbeing',
+  heroHeadlineEnd: 'for life',
+  heroSubtitle:
+    'Expert-led yoga, meditation, breathwork, corporate burnout support, and HerWAY postpartum guidance—live online for Europe and the USA, and through retreats in India.',
+  heroPrimaryCta: 'Book Free Intro Session',
+  heroSecondaryCta: 'Find My Yoga & Specialist',
+  finderEyebrow: 'Auto Yoga Helper · 5-Step Finder',
+  finderTitlePrefix: 'Find the right yoga form &',
+  finderTitleAccent: 'specialist',
+  finderTitleSuffix: 'for you.',
+  finderSubtitle:
+    'Answer five quick questions about your body and mind—we match you to a dedicated VANVITA teacher, yoga style, and guided pathway.',
+  directoryEyebrow: 'Curated Curriculum · 13 Styles & Pathways',
+  directoryTitlePrefix: 'Every practice,',
+  directoryTitleAccent: 'clearly',
+  directoryTitleSuffix: 'organised.',
+  contactEmail: 'hello@vanvitawellbeing.com',
+  contactRegions: 'Europe (GMT / CET) · USA (EST / PST)',
+  footerTagline:
+    'Expert-led wellness for individuals, companies, and new mothers—delivered live online at times that suit Europe and the USA, and through retreats in India with licensed partners.',
+  footerScript: 'Live well. Live fully.',
+  adminPasscode: 'vanvita2026',
+};
+
+export const DEFAULT_CMS_DATA: VanvitaCmsData = {
+  specialists: MASTER_TEACHERS,
+  yogaStyles: YOGA_STYLES,
+  programmes: ONLINE_PROGRAMMES,
+  faqs: FAQ_ITEMS,
+  blogPosts: INITIAL_BLOG_POSTS,
+  siteContent: DEFAULT_SITE_CONTENT,
+};
 
