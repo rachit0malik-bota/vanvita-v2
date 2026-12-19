@@ -12,6 +12,9 @@ import {
   PracticeGuide,
   RetreatResidency,
   TimezoneOption,
+  YogaFinderAnswers,
+  YogaFinderRecommendation,
+  YogaStyleOffer,
 } from '../types/vanvita';
 
 export const DAWN_SANCTUARY_IMAGE =
@@ -1321,6 +1324,373 @@ export function computePracticeBlueprint(answers: PracticeAnswers): PracticeBlue
     breathworkProtocol: 'Steady breath-led movement with 8-min closing stillness',
     suggestedRetreatId: 'paros-aegean',
     sessionDuration: '45–60 min live online',
+  };
+}
+
+export const YOGA_STYLES: YogaStyleOffer[] = [
+  {
+    id: 'hatha',
+    name: 'Hatha yoga',
+    category: 'Foundation & flow',
+    bestFor: 'Beginners & daily routine',
+    description:
+      'Slow-paced, foundational postures linked seamlessly with conscious breath to build steady balance and body awareness.',
+    fitsProgrammes: 'Live group classes · 7-day reset',
+    recommendedMasterId: 'ananya-deshmukh',
+  },
+  {
+    id: 'vinyasa',
+    name: 'Vinyasa flow',
+    category: 'Foundation & flow',
+    bestFor: 'Energy & stamina',
+    description:
+      'Breath-linked flowing sequences that gently build internal warmth, joint mobility, and sustainable daytime stamina.',
+    fitsProgrammes: 'Live group classes · 30-day pathway',
+    recommendedMasterId: 'ananya-deshmukh',
+  },
+  {
+    id: 'ashtanga',
+    name: 'Ashtanga yoga',
+    category: 'Foundation & flow',
+    bestFor: 'Structure & discipline',
+    description:
+      'Set progressive sequences combining steady breath cadence, core stability, and focused mental discipline week over week.',
+    fitsProgrammes: '4 to 12 week cohorts',
+    recommendedMasterId: 'ananya-deshmukh',
+  },
+  {
+    id: 'iyengar',
+    name: 'Iyengar yoga',
+    category: 'Foundation & flow',
+    bestFor: 'Posture & alignment',
+    description:
+      'Precise anatomical alignment with supportive props and held postures to relieve spinal stiffness and deepen postural poise.',
+    fitsProgrammes: '1:1 coaching · 30-day pathway',
+    recommendedMasterId: 'ananya-deshmukh',
+  },
+  {
+    id: 'yin',
+    name: 'Yin yoga',
+    category: 'Calm & recovery',
+    bestFor: 'Unwinding & evening rest',
+    description:
+      'Long, quiet floor holds with minimal muscular effort to release deep connective tension across hips, lower back, and shoulders.',
+    fitsProgrammes: '21-day challenge',
+    recommendedMasterId: 'clara-lindqvist',
+  },
+  {
+    id: 'restorative',
+    name: 'Restorative yoga',
+    category: 'Calm & recovery',
+    bestFor: 'Burnout recovery',
+    description:
+      'Fully supported, prop-based resting shapes designed to quiet nervous-system exhaustion and restore calm baseline energy.',
+    fitsProgrammes: 'Burnout-prevention · Retreats in India',
+    recommendedMasterId: 'clara-lindqvist',
+  },
+  {
+    id: 'yoga-nidra',
+    name: 'Yoga Nidra',
+    category: 'Calm & recovery',
+    bestFor: 'Sleep & nervous system calm',
+    description:
+      'Guided deep relaxation lying comfortably still, settling mental chatter and supporting restorative slow-wave rest.',
+    fitsProgrammes: '21-day challenge · Retreats in India',
+    recommendedMasterId: 'kenji-takahashi',
+  },
+  {
+    id: 'meditation',
+    name: 'Meditation & mindfulness',
+    category: 'Calm & recovery',
+    bestFor: 'Focus & clarity',
+    description:
+      'Guided stillness and practical attention training that clears cognitive static and builds steadiness during busy workdays.',
+    fitsProgrammes: 'Live group classes · Workshops & seminars',
+    recommendedMasterId: 'kenji-takahashi',
+  },
+  {
+    id: 'pranayama',
+    name: 'Pranayama',
+    category: 'Breath practices',
+    bestFor: 'Calm & focus',
+    description:
+      'Classical yogic breathing techniques such as Nadi Shodhana to balance autonomic tone and bring steady emotional clarity.',
+    fitsProgrammes: 'Retreats in India · Live group classes',
+    recommendedMasterId: 'kenji-takahashi',
+  },
+  {
+    id: 'guided-breathwork',
+    name: 'Guided breathwork (4-4-6 cadence)',
+    category: 'Breath practices',
+    bestFor: 'Morning energy & stress relief',
+    description:
+      'Modern, accessible breath cadences tailored for morning vitality or quick nervous-system downshifts between demanding meetings.',
+    fitsProgrammes: '7-day reset · Workshops · Burnout pilot',
+    recommendedMasterId: 'mateo-valdes',
+  },
+  {
+    id: 'desk-chair',
+    name: 'Desk & chair yoga',
+    category: 'Applied & special focus',
+    bestFor: 'Office teams & desk posture',
+    description:
+      'Short, high-impact mobility sequences that relieve neck, wrist, and upper-back tension right beside your workspace.',
+    fitsProgrammes: 'Corporate workshops · Burnout pilot',
+    recommendedMasterId: 'mateo-valdes',
+  },
+  {
+    id: 'prenatal-postpartum',
+    name: 'Prenatal & postpartum yoga',
+    category: 'Applied & special focus',
+    bestFor: 'New & expecting mothers',
+    description:
+      'Gentle, closely supervised wellbeing sessions tailored for motherhood—uniting breath comfort, subtle mobility, and rest.',
+    fitsProgrammes: 'HerWAY postpartum pathway',
+    recommendedMasterId: 'clara-lindqvist',
+  },
+  {
+    id: 'therapeutic',
+    name: 'Therapeutic yoga',
+    category: 'Applied & special focus',
+    bestFor: 'Personalised needs',
+    description:
+      'Thoughtfully adapted teacher-led wellbeing practice shaped around individual physical comfort and pacing (non-medical wellness guidance).',
+    fitsProgrammes: '1:1 personal wellbeing coaching',
+    recommendedMasterId: 'clara-lindqvist',
+  },
+];
+
+const styleById = (id: string): YogaStyleOffer =>
+  YOGA_STYLES.find((s) => s.id === id) || YOGA_STYLES[0];
+
+export function computeYogaFinderRecommendation(
+  answers: YogaFinderAnswers
+): YogaFinderRecommendation {
+  const { physicalNeed, mentalNeed, practiceTempo, lifeRhythm, regionMode } = answers;
+
+  // 1. Postpartum path (HerWAY supervised pilot)
+  if (physicalNeed === 'postpartum-recovery') {
+    return {
+      primaryStyle: styleById('prenatal-postpartum'),
+      complementaryPractice:
+        mentalNeed === 'sleep-rest' ? styleById('yoga-nidra') : styleById('restorative'),
+      specialistId: 'clara-lindqvist',
+      specialistReason:
+        'Clara leads VANVITA’s supervised HerWAY pathway across European & US hours, guiding gentle rebuilding with deep care and zero rush.',
+      programTitle: 'HerWAY Postpartum Wellbeing Pilot',
+      programCategory: 'HerWAY Pathway',
+      programCadence: 'Intimate supervised pilot · 2 gentle live sessions weekly + short rest audios',
+      physicalBenefit:
+        'Rebuilds pelvic-floor awareness, eases upper-back carrying tension, and supports unhurried joint comfort.',
+      mentalBenefit:
+        'Creates quiet emotional breathing space with soothing nervous-system settling rituals around your baby’s rhythm.',
+      suggestedRoute: 'herway',
+      inquiryType: 'herway-pilot',
+    };
+  }
+
+  // 2. Corporate burnout / office team / retreat path
+  if (lifeRhythm === 'corporate-retreat' && regionMode === 'india-retreat') {
+    return {
+      primaryStyle: styleById('restorative'),
+      complementaryPractice: styleById('pranayama'),
+      specialistId: 'ananya-deshmukh',
+      specialistReason:
+        'Ananya brings 19 years of Pune, Mysore, and London teaching together to host restorative small-group retreats in India through licensed partners.',
+      programTitle: 'Retreats in India (4 to 7 Nights)',
+      programCategory: 'Corporate & India Retreats',
+      programCadence: 'Seasonal 4–7 night residency via vetted licensed local partners',
+      physicalBenefit:
+        'Deep muscular unloading, spinal lengthening, and circadian vitality from daily open-air practice.',
+      mentalBenefit:
+        'Full cognitive reset from work screens through daily pranayama, stillness, and unhurried restorative rest.',
+      suggestedRoute: 'business',
+      inquiryType: 'business-program',
+    };
+  }
+
+  if (lifeRhythm === 'corporate-retreat') {
+    return {
+      primaryStyle:
+        physicalNeed === 'desk-posture' ? styleById('desk-chair') : styleById('restorative'),
+      complementaryPractice: styleById('guided-breathwork'),
+      specialistId: 'mateo-valdes',
+      specialistReason:
+        'Mateo leads VANVITA’s Europe & US burnout-prevention pilots, translating practical desk mobility and breathwork into measurable team resilience.',
+      programTitle: 'Burnout-Prevention Programme & Workshops',
+      programCategory: 'Corporate & India Retreats',
+      programCadence: '6–8 week paid burnout pilot ($4,800+) or 60–90 min team workshops',
+      physicalBenefit:
+        'Targets neck, shoulder, and lower-back compression caused by back-to-back video calls and long seated hours.',
+      mentalBenefit:
+        'Equips individuals and teams with 4-4-6 breathwork cadences that dissolve acute workday stress and mental overload.',
+      suggestedRoute: 'business',
+      inquiryType: 'business-program',
+    };
+  }
+
+  // 3. Sleep, burnout exhaustion, or deep evening unwinding -> Calm & Recovery
+  if (
+    mentalNeed === 'sleep-rest' ||
+    (mentalNeed === 'stress-burnout' && practiceTempo === 'restorative-still')
+  ) {
+    return {
+      primaryStyle:
+        physicalNeed === 'tension-flexibility' ? styleById('yin') : styleById('restorative'),
+      complementaryPractice: styleById('yoga-nidra'),
+      specialistId: 'kenji-takahashi',
+      specialistReason:
+        'With 22 years of breathwork and Yoga Nidra study in Zurich & Japan, Kenji specializes in quieting high-output minds for deeper evening rest.',
+      programTitle: '21-Day Challenge: Steady Energy & Nervous System Calm',
+      programCategory: 'Guided Programmes',
+      programCadence: '3 live EU/US sessions weekly + daily 10-min evening wind-down audio',
+      physicalBenefit:
+        'Dissolves deep fascial and muscular holding around the spine, hips, and shoulders without physical strain.',
+      mentalBenefit:
+        'Shifts your autonomic nervous system out of hyper-alertness so your thoughts settle effortlessly before sleep.',
+      suggestedRoute: 'online-wellness',
+      inquiryType: 'free-intro',
+    };
+  }
+
+  // 4. Desk posture, alignment, or personalised 1-on-1 therapeutic needs
+  if (
+    physicalNeed === 'desk-posture' ||
+    (lifeRhythm === 'deep-1on1' && practiceTempo === 'slow-alignment')
+  ) {
+    const useTherapeutic = lifeRhythm === 'deep-1on1' && mentalNeed === 'stress-burnout';
+    const primary = useTherapeutic
+      ? styleById('therapeutic')
+      : lifeRhythm === 'quick-morning'
+        ? styleById('desk-chair')
+        : styleById('iyengar');
+
+    return {
+      primaryStyle: primary,
+      complementaryPractice:
+        mentalNeed === 'focus-clarity'
+          ? styleById('pranayama')
+          : styleById('guided-breathwork'),
+      specialistId: useTherapeutic ? 'clara-lindqvist' : 'ananya-deshmukh',
+      specialistReason: useTherapeutic
+        ? 'Clara crafts gentle, teacher-led therapeutic 1:1 sessions adapted around your personal body comfort and emotional load.'
+        : 'Ananya specialises in Iyengar-informed posture alignment and practical 1:1 spinal decompression for long desk schedules.',
+      programTitle:
+        lifeRhythm === 'deep-1on1'
+          ? 'One-to-One Personal Wellbeing Coaching'
+          : '30-Day Pathway: Posture, Breath & Sustainable Stamina',
+      programCategory: lifeRhythm === 'deep-1on1' ? 'Online Wellness' : 'Guided Programmes',
+      programCadence:
+        lifeRhythm === 'deep-1on1'
+          ? '1 to 3 private live sessions weekly tailored to your posture & calendar'
+          : 'Live EU/US group classes + weekly posture check-in + recorded library',
+      physicalBenefit:
+        'Realigns rounded shoulders, releases tight neck muscles, and restores thoracic mobility after hours at a screen.',
+      mentalBenefit:
+        'Pairs physical poise with calm rhythmic breathing to lift midday brain fog and keep focus clear without tension.',
+      suggestedRoute: lifeRhythm === 'deep-1on1' ? 'experts' : 'schedule',
+      inquiryType: lifeRhythm === 'deep-1on1' ? 'consultation' : 'free-intro',
+    };
+  }
+
+  // 5. Breathwork focus & cognitive clarity
+  if (practiceTempo === 'breath-focused' || mentalNeed === 'focus-clarity') {
+    return {
+      primaryStyle:
+        physicalNeed === 'fatigue-stamina' ? styleById('vinyasa') : styleById('hatha'),
+      complementaryPractice:
+        lifeRhythm === 'quick-morning' ? styleById('guided-breathwork') : styleById('pranayama'),
+      specialistId: 'kenji-takahashi',
+      specialistReason:
+        'Kenji blends classical Pranayama and calm mindfulness into crisp, practical EU/US sessions built for sharp daytime focus.',
+      programTitle:
+        lifeRhythm === 'quick-morning'
+          ? '7-Day Reset: Morning Breath & Mobility Foundation'
+          : 'One-to-One Personal Wellbeing Coaching',
+      programCategory: lifeRhythm === 'quick-morning' ? 'Guided Programmes' : 'Online Wellness',
+      programCadence:
+        lifeRhythm === 'quick-morning'
+          ? '7 daily 20-minute live EU/US morning sessions + recorded replays'
+          : 'Private live coaching calibrated to your daily focus and energy',
+      physicalBenefit:
+        'Improves lung capacity, awakens morning spinal mobility, and prevents afternoon postural slump.',
+      mentalBenefit:
+        'Trains attention and steadies breathing rhythm so high-stakes days feel calm, clear, and centered.',
+      suggestedRoute: 'online-wellness',
+      inquiryType: 'free-intro',
+    };
+  }
+
+  // 6. Energy, stamina & disciplined progression (Vinyasa / Ashtanga)
+  if (physicalNeed === 'fatigue-stamina' || practiceTempo === 'energising-flow') {
+    const isCohort = lifeRhythm === 'deep-1on1' || mentalNeed === 'consistency-balance';
+    return {
+      primaryStyle: isCohort && practiceTempo === 'slow-alignment' ? styleById('ashtanga') : styleById('vinyasa'),
+      complementaryPractice: styleById('meditation'),
+      specialistId: regionMode === 'usa-online' ? 'mateo-valdes' : 'ananya-deshmukh',
+      specialistReason:
+        regionMode === 'usa-online'
+          ? 'Mateo leads dynamic US-friendly energy cohorts and 30-day stamina pathways that fit busy North American schedules.'
+          : 'Ananya guides fluid, breath-led Vinyasa and foundational Ashtanga progressions that build strength without burnout.',
+      programTitle: isCohort
+        ? '4 to 12 Week Cohorts: Guided Personal Transformation'
+        : '30-Day Pathway: Posture, Breath & Sustainable Stamina',
+      programCategory: 'Guided Programmes',
+      programCadence: isCohort
+        ? 'Weekly live progressive coaching + structured home practice schedule'
+        : 'Live EU/US group Vinyasa + weekly check-in + full library',
+      physicalBenefit:
+        'Builds functional core strength, steady cardiovascular stamina, and fluid full-body mobility.',
+      mentalBenefit:
+        'Transforms stagnant fatigue into clean, sustainable drive—followed by guided stillness to stay grounded.',
+      suggestedRoute: 'schedule',
+      inquiryType: 'free-intro',
+    };
+  }
+
+  // 7. Gentle flexibility & unwinding (Yin / Hatha)
+  if (physicalNeed === 'tension-flexibility') {
+    return {
+      primaryStyle: styleById('yin'),
+      complementaryPractice: styleById('meditation'),
+      specialistId: 'clara-lindqvist',
+      specialistReason:
+        'Clara pairs unhurried Yin floor holds with calm mindfulness so tight hips, hamstrings, and stiff minds soften together.',
+      programTitle: '21-Day Challenge: Steady Energy & Nervous System Calm',
+      programCategory: 'Guided Programmes',
+      programCadence: '3 live EU/US sessions weekly + daily restorative audio',
+      physicalBenefit:
+        'Gently lengthens tight hips, hamstrings, and lower back through sustained, breath-supported floor holds.',
+      mentalBenefit:
+        'Cultivates patience and emotional steadiness, letting lingering mental restlessness melt away.',
+      suggestedRoute: 'online-wellness',
+      inquiryType: 'free-intro',
+    };
+  }
+
+  // 8. Default / Beginner Foundation & Daily Routine (Hatha + Guided Breathwork)
+  return {
+    primaryStyle: styleById('hatha'),
+    complementaryPractice: styleById('guided-breathwork'),
+    specialistId: 'ananya-deshmukh',
+    specialistReason:
+      'Ananya welcomes newcomers with crystal-clear posture cues, warm pacing, and practical daily foundations across EU & US times.',
+    programTitle:
+      lifeRhythm === 'quick-morning'
+        ? '7-Day Reset: Morning Breath & Mobility Foundation'
+        : 'Live Group Yoga, Meditation & Breathwork',
+    programCategory:
+      lifeRhythm === 'quick-morning' ? 'Guided Programmes' : 'Online Wellness',
+    programCadence:
+      lifeRhythm === 'quick-morning'
+        ? '7 concise 20-minute live morning practices + replays'
+        : 'Daily small-group EU & US time slots · Start with a Free Intro',
+    physicalBenefit:
+      'Establishes safe joint range of motion, foundational balance, and comfortable everyday posture.',
+    mentalBenefit:
+      'Introduces accessible breathing habits that make daily wellbeing welcoming, simple, and stress-free.',
+    suggestedRoute: 'schedule',
+    inquiryType: 'free-intro',
   };
 }
 

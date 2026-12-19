@@ -167,6 +167,55 @@ export interface PracticeBlueprint {
   sessionDuration: string;
 }
 
+export type YogaStyleCategory =
+  | 'Foundation & flow'
+  | 'Calm & recovery'
+  | 'Breath practices'
+  | 'Applied & special focus';
+
+export interface YogaStyleOffer {
+  id: string;
+  name: string;
+  category: YogaStyleCategory;
+  bestFor: string;
+  description: string;
+  fitsProgrammes: string;
+  recommendedMasterId: string;
+}
+
+export interface YogaFinderAnswers {
+  physicalNeed:
+    | 'desk-posture'
+    | 'fatigue-stamina'
+    | 'tension-flexibility'
+    | 'postpartum-recovery'
+    | 'beginner-foundation'
+    | null;
+  mentalNeed:
+    | 'stress-burnout'
+    | 'sleep-rest'
+    | 'focus-clarity'
+    | 'consistency-balance'
+    | null;
+  practiceTempo: 'restorative-still' | 'slow-alignment' | 'energising-flow' | 'breath-focused' | null;
+  lifeRhythm: 'quick-morning' | 'steady-week' | 'deep-1on1' | 'corporate-retreat' | null;
+  regionMode: 'europe-online' | 'usa-online' | 'india-retreat' | 'free-intro-first' | null;
+}
+
+export interface YogaFinderRecommendation {
+  primaryStyle: YogaStyleOffer;
+  complementaryPractice: YogaStyleOffer;
+  specialistId: string;
+  specialistReason: string;
+  programTitle: string;
+  programCategory: string;
+  programCadence: string;
+  physicalBenefit: string;
+  mentalBenefit: string;
+  suggestedRoute: PageRoute;
+  inquiryType: InquiryType;
+}
+
 export interface RetreatDay {
   dayNumber: string;
   title: string;

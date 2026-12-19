@@ -19,11 +19,12 @@ import { InquiriesDrawer } from './components/InquiriesDrawer';
 import { KeyMetricsSection } from './components/KeyMetricsSection';
 import { Navbar } from './components/Navbar';
 import { PracticeLibrary } from './components/PracticeLibrary';
-import { PracticeMatcher } from './components/PracticeMatcher';
 import { SanctuaryScrollStory } from './components/SanctuaryScrollStory';
 import { ScheduleSection } from './components/ScheduleSection';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { TestimonialsSection } from './components/TestimonialsSection';
+import { YogaSpecialistFinder } from './components/YogaSpecialistFinder';
+import { YogaStylesDirectory } from './components/YogaStylesDirectory';
 import {
   BUSINESS_PROGRAMS,
   COACHING_DISCIPLINES,
@@ -33,8 +34,9 @@ import {
   ConciergeDraft,
   LiveScheduleClass,
   PageRoute,
-  PracticeBlueprint,
   SavedInquiry,
+  YogaFinderAnswers,
+  YogaFinderRecommendation,
 } from './types/vanvita';
 
 const STORAGE_KEY = 'vanvita_saved_inquiries_v1';
@@ -207,14 +209,27 @@ export default function App() {
     navigateTo('concierge', '#concierge');
   };
 
-  const handleApplyBlueprint = (blueprint: PracticeBlueprint) => {
-    const master = MASTER_TEACHERS.find((m) => m.id === blueprint.recommendedMasterId);
+  const handleBookFinderRecommendation = (
+    recommendation: YogaFinderRecommendation,
+    answers: YogaFinderAnswers
+  ) => {
+    const master = MASTER_TEACHERS.find((m) => m.id === recommendation.specialistId);
     setConciergeDraft({
-      inquiryType: 'consultation',
-      disciplineId: blueprint.recommendedDisciplineId,
-      masterId: blueprint.recommendedMasterId,
-      contextLabel: `Personal Wellbeing Plan — ${blueprint.programTitle}`,
-      prefilledNotes: `Matched Plan: ${blueprint.programTitle}. Cadence: ${blueprint.weeklyCadence}. Breathwork: ${blueprint.breathworkProtocol}. Teacher: ${master?.name || 'VANVITA Faculty'}.`,
+      inquiryType: recommendation.inquiryType,
+      masterId: recommendation.specialistId,
+      contextLabel: `Matched Plan — ${recommendation.primaryStyle.name} (${recommendation.programTitle})`,
+      prefilledNotes: `5-Step Finder Match: ${recommendation.primaryStyle.name} + ${recommendation.complementaryPractice.name}. Programme: ${recommendation.programTitle}. Body focus: ${answers.physicalNeed || 'general'}. Mental focus: ${answers.mentalNeed || 'calm'}. Matched Specialist: ${master?.name || 'VANVITA Faculty'}.`,
+    });
+    navigateTo('concierge', '#concierge');
+  };
+
+  const handleSelectYogaStyle = (styleName: string, masterId: string) => {
+    const master = MASTER_TEACHERS.find((m) => m.id === masterId);
+    setConciergeDraft({
+      inquiryType: 'free-intro',
+      masterId,
+      contextLabel: `Yoga Style Intro — ${styleName}`,
+      prefilledNotes: `Interested in trying ${styleName} with ${master?.name || 'a VANVITA specialist'}.`,
     });
     navigateTo('concierge', '#concierge');
   };
@@ -289,49 +304,17 @@ export default function App() {
                 onOpenInquiries={() => setIsDrawerOpen(true)}
               />
 
-              <KeyMetricsSection
-                onExploreSchedule={() => navigateTo('schedule')}
-                onBookFreeIntro={() => handleBookFreeIntro()}
+              <YogaSpecialistFinder
+                onBookRecommendation={handleBookFinderRecommendation}
+                onNavigate={(page) => navigateTo(page)}
               />
 
-              <YogaServicesOverview
-                onExploreOnlineWellness={() => navigateTo('online-wellness')}
-                onExploreSchedule={() => navigateTo('schedule')}
-                onExploreHerWay={() => navigateTo('herway')}
-                onExploreBusiness={() => navigateTo('business')}
-                onBookFreeIntro={handleBookFreeIntro}
-                onSelectDiscipline={handleSelectDiscipline}
-              />
-
-              <PracticeLibrary
-                previewMode
-                onViewAllLibrary={() => navigateTo('online-wellness')}
-                onBookWithMaster={handleBookFromLibrary}
-              />
-
-              <HerWaySection
-                previewMode
-                onExploreHerWay={() => navigateTo('herway')}
-                onJoinPilot={handleJoinHerWayPilot}
-              />
-
-              <BusinessSection
-                previewMode
-                onExploreFullBusiness={() => navigateTo('business')}
-                onRequestProposal={handleRequestBusinessProposal}
+              <YogaStylesDirectory
+                onSelectStyle={handleSelectYogaStyle}
+                onNavigate={(page) => navigateTo(page)}
               />
 
               <TestimonialsSection onSelectMaster={handleSelectMaster} />
-
-              <ConsultationConcierge
-                draft={conciergeDraft}
-                onClearDraftContext={() =>
-                  setConciergeDraft((prev) => ({ inquiryType: prev.inquiryType }))
-                }
-                savedInquiries={savedInquiries}
-                onSubmitInquiry={handleSubmitInquiry}
-                onOpenInquiries={() => setIsDrawerOpen(true)}
-              />
 
               <InteractiveFaqAccordion />
             </motion.div>
@@ -361,9 +344,9 @@ export default function App() {
                 onBookWithMaster={handleBookFromLibrary}
               />
 
-              <PracticeMatcher
-                onApplyBlueprint={handleApplyBlueprint}
-                onExploreRetreat={() => navigateTo('business')}
+              <YogaSpecialistFinder
+                onBookRecommendation={handleBookFinderRecommendation}
+                onNavigate={(page) => navigateTo(page)}
               />
             </motion.div>
           )}
@@ -399,9 +382,9 @@ export default function App() {
                 onSelectMaster={handleSelectMaster}
               />
 
-              <PracticeMatcher
-                onApplyBlueprint={handleApplyBlueprint}
-                onExploreRetreat={() => navigateTo('business')}
+              <YogaSpecialistFinder
+                onBookRecommendation={handleBookFinderRecommendation}
+                onNavigate={(page) => navigateTo(page)}
               />
             </motion.div>
           )}
@@ -458,6 +441,11 @@ export default function App() {
               <AboutSection
                 onBookFreeIntro={() => handleBookFreeIntro()}
                 onExploreExperts={() => navigateTo('experts')}
+              />
+
+              <KeyMetricsSection
+                onExploreSchedule={() => navigateTo('schedule')}
+                onBookFreeIntro={() => handleBookFreeIntro()}
               />
 
               <TestimonialsSection onSelectMaster={handleSelectMaster} />

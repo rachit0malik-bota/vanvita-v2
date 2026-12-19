@@ -572,10 +572,17 @@ export function SanctuaryScrollStory({
                   type="button"
                   whileHover={{ y: -2, scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  onClick={() => onNavigate('schedule')}
+                  onClick={() => {
+                    const el = document.querySelector('#yoga-finder');
+                    if (el) {
+                      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    } else {
+                      onNavigate('online-wellness');
+                    }
+                  }}
                   className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-[14.5px] font-medium text-[#51372E] bg-white hover:bg-[#F2EAE5] border border-[#D8CEC4] rounded-full soft-card-shadow transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[46px]"
                 >
-                  <span>Europe &amp; USA Schedule</span>
+                  <span>Find My Yoga &amp; Specialist</span>
                 </motion.button>
               </motion.div>
 
