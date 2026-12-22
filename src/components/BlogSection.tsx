@@ -1,4 +1,7 @@
+'use client';
+
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,11 +12,14 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useVanvitaCms } from '../context/VanvitaCmsContext';
+import { journalPostPath, pagePath } from '../lib/routes';
 import { BlogCategory, BlogPost } from '../types/vanvita';
 import { ResilientImage } from './ResilientImage';
 import { RevealOnScroll, SectionEntrance } from './RevealOnScroll';
 
 interface BlogSectionProps {
+  /** When set, render this article (route /journal/[slug]); otherwise the index. */
+  activeSlug?: string;
   onBookWithAuthor: (masterId: string, postTitle: string) => void;
 }
 
@@ -26,14 +32,14 @@ const BLOG_CATEGORIES: Array<'All' | BlogCategory> = [
   'Retreats & Philosophy',
 ];
 
-export function BlogSection({ onBookWithAuthor }: BlogSectionProps) {
+export function BlogSection({ activeSlug, onBookWithAuthor }: BlogSectionProps) {
+  const router = useRouter();
   const {
     cms: { blogPosts, specialists },
   } = useVanvitaCms();
 
   const [selectedCategory, setSelectedCategory] = useState<'All' | BlogCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activePostId, setActivePostId] = useState<string | null>(null);
 
   const publishedPosts = blogPosts.filter((p) => p.published);
 
@@ -49,12 +55,35 @@ export function BlogSection({ onBookWithAuthor }: BlogSectionProps) {
     return matchesCategory && matchesSearch;
   });
 
-  const activePost = activePostId
-    ? publishedPosts.find((p) => p.id === activePostId) || null
+  const activePost = activeSlug
+    ? publishedPosts.find((p) => p.slug === activeSlug) || null
     : null;
 
   const resolveAuthor = (post: BlogPost) =>
     specialists.find((m) => m.id === post.authorMasterId) || specialists[0];
+
+  if (activeSlug && !activePost) {
+    return (
+      <SectionEntrance id="blog-missing" className="py-20 lg:py-28">
+        <div className="max-w-xl mx-auto px-6 text-center">
+          <h1 className="font-serif text-[32px] sm:text-[40px] text-[#3B2314] mb-3">
+            We couldn&rsquo;t find that essay.
+          </h1>
+          <p className="text-[15px] text-[#6E5343] mb-7">
+            It may have been unpublished or moved.
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push(pagePath('blog'))}
+            className="inline-flex items-center gap-2 px-5 py-3 text-[13.5px] font-medium text-[#FAF6F3] bg-[#752D43] hover:bg-[#5A1E31] rounded-full transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to VANVITA Journal</span>
+          </button>
+        </div>
+      </SectionEntrance>
+    );
+  }
 
   if (activePost) {
     const author = resolveAuthor(activePost);
@@ -72,10 +101,7 @@ export function BlogSection({ onBookWithAuthor }: BlogSectionProps) {
         <div className="max-w-4xl mx-auto px-6">
           <button
             type="button"
-            onClick={() => {
-              setActivePostId(null);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onClick={() => router.push(pagePath('blog'))}
             className="inline-flex items-center gap-2 text-[13.5px] font-medium text-[#752D43] hover:text-[#5A1E31] mb-8 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -169,10 +195,7 @@ export function BlogSection({ onBookWithAuthor }: BlogSectionProps) {
                   <button
                     key={rel.id}
                     type="button"
-                    onClick={() => {
-                      setActivePostId(rel.id);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
+                    onClick={() => router.push(journalPostPath(rel.slug))}
                     className="text-left bg-white rounded-[1.75rem] border border-[#D8CEC4] hover:border-[#752D43]/40 soft-card-shadow overflow-hidden transition-colors cursor-pointer group"
                   >
                     <div className="aspect-[16/9] overflow-hidden bg-[#EAE1DA]">
@@ -269,7 +292,7 @@ export function BlogSection({ onBookWithAuthor }: BlogSectionProps) {
           <motion.article
             whileHover={{ y: -3 }}
             transition={{ duration: 0.25 }}
-            onClick={() => setActivePostId(featuredPost.id)}
+            onClick={() => router.push(journalPostPath(featuredPost.slug))}
             className="bg-white rounded-[2.5rem] border border-[#D8CEC4] hover:border-[#752D43]/45 soft-card-shadow overflow-hidden mb-10 cursor-pointer group"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
@@ -357,7 +380,7 @@ export function BlogSection({ onBookWithAuthor }: BlogSectionProps) {
                   key={post.id}
                   whileHover={{ y: -4 }}
                   transition={{ duration: 0.25 }}
-                  onClick={() => setActivePostId(post.id)}
+                  onClick={() => router.push(journalPostPath(post.slug))}
                   className="bg-white rounded-[2rem] border border-[#D8CEC4] hover:border-[#752D43]/45 soft-card-shadow overflow-hidden flex flex-col justify-between cursor-pointer group"
                 >
                   <div>

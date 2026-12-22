@@ -1,3 +1,5 @@
+'use client';
+
 import { useMemo, useState } from 'react';
 import { ArrowRight, Clock, Globe } from 'lucide-react';
 import { motion } from 'motion/react';

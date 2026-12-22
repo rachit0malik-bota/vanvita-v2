@@ -1,3 +1,5 @@
+'use client';
+
 import { useVanvitaCms } from '../context/VanvitaCmsContext';
 import { PageRoute } from '../types/vanvita';
 import { VanvitaLogo } from './VanvitaLogo';

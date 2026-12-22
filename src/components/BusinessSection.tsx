@@ -1,3 +1,5 @@
+'use client';
+
 import { useMemo, useState } from 'react';
 import { ArrowRight, Building2, Check } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';

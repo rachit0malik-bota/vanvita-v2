@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { CalendarClock, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';

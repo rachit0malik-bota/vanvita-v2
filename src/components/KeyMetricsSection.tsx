@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { motion, useInView, useReducedMotion } from 'motion/react';

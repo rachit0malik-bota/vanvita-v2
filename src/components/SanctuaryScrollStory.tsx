@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CalendarCheck2, ChevronDown } from 'lucide-react';
 import {

@@ -1,3 +1,5 @@
+'use client';
+
 import { ArrowRight, CalendarCheck2, Play } from 'lucide-react';
 import { motion } from 'motion/react';
 import {

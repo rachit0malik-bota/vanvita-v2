@@ -1,3 +1,5 @@
+'use client';
+
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { DEFAULT_CMS_DATA } from '../data/vanvitaData';
 import {
@@ -113,15 +115,24 @@ export function compressImageFileToDataUrl(
 }
 
 export function VanvitaCmsProvider({ children }: { children: React.ReactNode }) {
-  const [cms, setCms] = useState<VanvitaCmsData>(() => loadInitialCmsData());
+  // Start from the defaults so the server render and first client render match
+  // (no hydration mismatch), then load any locally-saved edits after mount.
+  const [cms, setCms] = useState<VanvitaCmsData>(DEFAULT_CMS_DATA);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    setCms(loadInitialCmsData());
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return; // never overwrite saved edits with defaults
     try {
       window.localStorage.setItem(CMS_STORAGE_KEY, JSON.stringify(cms));
     } catch {
       // Ignore quota exceeded warnings silently; UI provides JSON export
     }
-  }, [cms]);
+  }, [cms, hydrated]);
 
   const addSpecialist: VanvitaCmsContextValue['addSpecialist'] = (input) => {
     const baseId = input.id || slugifyId(input.name, 'specialist');

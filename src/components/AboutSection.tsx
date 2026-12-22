@@ -1,3 +1,5 @@
+'use client';
+
 import { ArrowRight, Compass, Globe2, ShieldCheck } from 'lucide-react';
 import { motion } from 'motion/react';
 import {

@@ -1,11 +1,15 @@
 @import "tailwindcss";
 
+/* Font families are loaded with next/font in app/layout.tsx and exposed as CSS variables. */
+@theme inline {
+  --font-sans: var(--font-instrument-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-julius-sans-one), sans-serif;
+  --font-serif: var(--font-marcellus), Georgia, serif;
+  --font-cursive: var(--font-reenie-beanie), cursive;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
 @theme {
-  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: "Julius Sans One", sans-serif;
-  --font-serif: "Marcellus", Georgia, serif;
-  --font-cursive: "Reenie Beanie", cursive;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Primary Brand Theme: Burgundy, Rose & Dark Chocolate (#3B2314, #E8508A, #752D43, #F2EAE5, #C4B6A6) */
   --color-warm-sand: #F2EAE5;

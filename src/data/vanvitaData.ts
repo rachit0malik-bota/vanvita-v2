@@ -27,7 +27,7 @@ export const HERWAY_SANCTUARY_IMAGE =
   '/assets/aistudio/Joga_Strautmali_08082026-114.jpg_d8c0a38e.jpeg';
 
 export const INDIA_RETREAT_IMAGE =
-  '/src/assets/images/india_retreat_courtyard_1795193271907.jpg';
+  '/images/india_retreat_courtyard_1795193271907.jpg';
 
 export const BUSINESS_SANCTUARY_IMAGE =
   '/assets/aistudio/DANA_JOGA_STRAUTMAL_I-109_websize.jpg_3f80f65c.jpeg';
@@ -938,7 +938,7 @@ export const RETREAT_RESIDENCIES: RetreatResidency[] = [
     architecturalNote:
       'Private shoji-screened cedar suites, mineral soaking tubs, and an open-verandah tatami shala reserved exclusively for eight guests.',
     leadMasterId: 'kenji-takahashi',
-    imageUrl: '/src/assets/images/retreat_kyoto_pavilion_1795174084255.jpg',
+    imageUrl: '/images/retreat_kyoto_pavilion_1795174084255.jpg',
     imageAlt: 'Secluded Kyoto hinoki cedar pavilion overlooking a misty moss garden',
     itinerary: [
       {
@@ -1013,7 +1013,7 @@ export const RETREAT_RESIDENCIES: RetreatResidency[] = [
     architecturalNote:
       'Monolithic Swiss stone hearth room, panoramic alpine glass shala at 1,750m elevation, and private cedar sauna overlooking snow-dusted peaks.',
     leadMasterId: 'clara-lindqvist',
-    imageUrl: '/src/assets/images/retreat_engadin_alpine_1795174090226.jpg',
+    imageUrl: '/images/retreat_engadin_alpine_1795174090226.jpg',
     imageAlt: 'Swiss stone and larch wood alpine sanctuary looking onto snow-dusted mountain ridges',
     itinerary: [
       {
@@ -1088,7 +1088,7 @@ export const RETREAT_RESIDENCIES: RetreatResidency[] = [
     architecturalNote:
       'Hand-carved Cycladic stone arches, shaded coastal practice loggia, saltwater horizon pool, and organic olive grove walking paths.',
     leadMasterId: 'ananya-deshmukh',
-    imageUrl: '/src/assets/images/retreat_paros_aegean_1795174087444.jpg',
+    imageUrl: '/images/retreat_paros_aegean_1795174087444.jpg',
     imageAlt: 'Minimalist Cycladic travertine limestone arches overlooking a calm dawn Aegean sea',
     itinerary: [
       {
@@ -1163,7 +1163,7 @@ export const RETREAT_RESIDENCIES: RetreatResidency[] = [
     architecturalNote:
       'Honed volcanic basalt reflecting pool, open-air teak practice pavilion suspended above highland forest canopy, and secluded garden villas.',
     leadMasterId: 'mateo-valdes',
-    imageUrl: '/src/assets/images/retreat_ubud_highland_1795174088167.jpg',
+    imageUrl: '/images/retreat_ubud_highland_1795174088167.jpg',
     imageAlt: 'Highland Bali volcanic stone and teak pavilion with reflecting pool overlooking misty forest',
     itinerary: [
       {
