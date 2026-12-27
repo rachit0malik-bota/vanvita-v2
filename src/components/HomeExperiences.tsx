@@ -398,30 +398,30 @@ export function InteractiveFaqAccordion() {
   const {
     cms: { faqs },
   } = useVanvitaCms();
-  const [openId, setOpenId] = useState<string | null>(faqs[0]?.id || null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   return (
-    <SectionEntrance id="faq" className="py-16 lg:py-24">
-      <div className="max-w-3xl mx-auto px-6">
+    <SectionEntrance id="faq" className="py-12 lg:py-20">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6">
         <RevealOnScroll>
-          <div className="text-center mb-12">
-            <p className="text-[13.5px] font-medium text-[#5A1E31] mb-3">
-              Questions &amp; Practical Details
+          <div className="text-center mb-8 sm:mb-10">
+            <p className="text-[13px] font-medium text-[#5A1E31] mb-2">
+              Questions &amp; Details
             </p>
-            <h2 className="text-[34px] md:text-[46px] font-normal leading-[1.1] tracking-[-0.025em] text-[#51372E]">
+            <h2 className="text-[28px] sm:text-[42px] font-normal leading-[1.1] tracking-[-0.025em] text-[#51372E]">
               Everything you need to begin{' '}
-              <span className="font-cursive text-[46px] md:text-[62px] text-[#752D43] font-normal leading-none">
+              <span className="font-cursive text-[40px] sm:text-[58px] text-[#752D43] font-normal leading-none">
                 calmly.
               </span>
             </h2>
           </div>
         </RevealOnScroll>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           {faqs.map((item, idx) => {
             const isOpen = openId === item.id;
             return (
-              <RevealOnScroll key={item.id} delay={idx * 0.05}>
+              <RevealOnScroll key={item.id} delay={idx * 0.04}>
                 <div
                   className={`bg-white rounded-2xl border soft-card-shadow overflow-hidden transition-colors ${
                     isOpen ? 'border-[#752D43]/35' : 'border-[#D8CEC4]'
@@ -431,25 +431,25 @@ export function InteractiveFaqAccordion() {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenId(isOpen ? null : item.id)}
-                    className="w-full p-6 flex items-center justify-between gap-6 text-left cursor-pointer"
+                    className="w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left cursor-pointer"
                   >
-                    <span className="text-[16px] md:text-[17px] font-medium text-[#51372E] leading-snug">
+                    <span className="text-[15px] sm:text-[16px] font-medium text-[#51372E] leading-snug">
                       {item.question}
                     </span>
                     <Plus
-                      className={`w-5 h-5 shrink-0 transition-transform duration-300 ${
+                      className={`w-4 h-4 shrink-0 transition-transform duration-300 ${
                         isOpen ? 'rotate-45 text-[#752D43]' : 'rotate-0 text-[#72584D]'
                       }`}
                     />
                   </button>
 
                   <div
-                    className={`grid transition-[grid-template-rows] duration-500 ease-in-out ${
+                    className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
                       isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p className="px-6 pb-6 text-[15px] leading-[1.7] text-[#72584D]">
+                      <p className="px-4 sm:px-5 pb-4 sm:pb-5 text-[14px] leading-[1.68] text-[#72584D]">
                         {item.answer}
                       </p>
                     </div>

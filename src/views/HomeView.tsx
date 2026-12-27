@@ -33,6 +33,7 @@ export function HomeView() {
         onNavigate={navigateTo}
       />
       <YogaSpecialistFinder
+        collapsible
         onBookRecommendation={bookFinderRecommendation}
         onNavigate={navigateTo}
       />

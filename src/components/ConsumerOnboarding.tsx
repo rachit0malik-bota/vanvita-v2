@@ -276,20 +276,17 @@ export function ConsumerOnboarding({
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <RevealOnScroll>
-          <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-9">
+          <div className="text-center max-w-xl mx-auto mb-6 sm:mb-8">
             <span className="inline-flex items-center gap-1.5 font-display tracking-[0.16em] uppercase text-[11px] font-semibold text-[#752D43] bg-[#FBF0F2] border border-[#752D43]/20 px-3.5 py-1.5 rounded-full mb-3">
               <Sparkles className="w-3.5 h-3.5 text-[#E8508A]" />
               <span>3-Step Personal Onboarding</span>
             </span>
-            <h2 className="font-serif text-[28px] min-[390px]:text-[32px] sm:text-[42px] font-normal leading-[1.1] tracking-[-0.02em] text-[#3B2314] mb-2.5">
+            <h2 className="font-serif text-[27px] min-[390px]:text-[31px] sm:text-[40px] font-normal leading-[1.1] tracking-[-0.02em] text-[#3B2314]">
               Start with what your body &amp; mind{' '}
-              <span className="font-cursive text-[40px] min-[390px]:text-[44px] sm:text-[56px] text-[#752D43] font-normal leading-none">
+              <span className="font-cursive text-[38px] min-[390px]:text-[42px] sm:text-[54px] text-[#752D43] font-normal leading-none">
                 need.
               </span>
             </h2>
-            <p className="text-[14px] sm:text-[15px] text-[#6E5343] leading-relaxed">
-              Answer three quick questions so we tailor your free intro session and daily plan.
-            </p>
           </div>
         </RevealOnScroll>
 
@@ -327,7 +324,7 @@ export function ConsumerOnboarding({
             </span>
           </div>
 
-          <div className="p-5 sm:p-8 lg:p-10">
+          <div className="p-4 sm:p-8 lg:p-10">
             <AnimatePresence mode="wait">
               {!result ? (
                 <motion.div
@@ -337,21 +334,16 @@ export function ConsumerOnboarding({
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.22 }}
                 >
-                  <div className="flex items-start justify-between gap-4 mb-5 sm:mb-6">
-                    <div>
-                      <h3 className="font-serif text-[22px] min-[390px]:text-[25px] sm:text-[29px] font-normal text-[#3B2314] leading-snug mb-1.5">
-                        {currentQ.question}
-                      </h3>
-                      <p className="text-[13.5px] sm:text-[14px] text-[#6E5343]">
-                        {currentQ.helper}
-                      </p>
-                    </div>
-                    <div className="hidden sm:flex w-13 h-13 rounded-2xl bg-[#FBF0F2] border border-[#752D43]/15 text-[#752D43] items-center justify-center shrink-0">
-                      <StepIcon className="w-8 h-8" />
+                  <div className="flex items-center justify-between gap-4 mb-4 sm:mb-6">
+                    <h3 className="font-serif text-[21px] min-[390px]:text-[24px] sm:text-[28px] font-normal text-[#3B2314] leading-snug">
+                      {currentQ.question}
+                    </h3>
+                    <div className="hidden sm:flex w-12 h-12 rounded-2xl bg-[#FBF0F2] border border-[#752D43]/15 text-[#752D43] items-center justify-center shrink-0">
+                      <StepIcon className="w-7 h-7" />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                     {currentQ.options.map((opt) => {
                       const selected = currentVal === opt.value;
                       return (
@@ -359,22 +351,20 @@ export function ConsumerOnboarding({
                           key={opt.value}
                           type="button"
                           onClick={() => handleSelect(opt.value)}
-                          className={`text-left p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-1 min-h-[76px] ${
+                          className={`text-left px-4 py-3.5 sm:px-5 sm:py-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 min-h-[56px] ${
                             selected
                               ? 'bg-[#752D43] border-[#752D43] text-[#FAF6F3] shadow-sm'
                               : 'bg-[#FAF6F3] border-[#D8CEC4] hover:border-[#752D43]/45 hover:bg-[#FBF0F2]/60 text-[#3B2314]'
                           }`}
                         >
-                          <span className="text-[14.5px] sm:text-[15px] font-semibold leading-snug">
+                          <span className="text-[14px] sm:text-[15px] font-medium leading-snug">
                             {opt.label}
                           </span>
-                          <span
-                            className={`text-[12.5px] sm:text-[13px] leading-relaxed ${
-                              selected ? 'text-[#F2EAE5]/90' : 'text-[#6E5343]'
+                          <ArrowRight
+                            className={`w-4 h-4 shrink-0 ${
+                              selected ? 'text-[#FF9EBA]' : 'text-[#752D43]/60'
                             }`}
-                          >
-                            {opt.detail}
-                          </span>
+                          />
                         </button>
                       );
                     })}

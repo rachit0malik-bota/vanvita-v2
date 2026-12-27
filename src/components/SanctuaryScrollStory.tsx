@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarCheck2, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, CalendarCheck2, ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import {
   motion,
   useInView,
@@ -161,20 +161,22 @@ function clamp01(v: number) {
 
 function CalmPillarCard({
   card,
-  onClick,
+  isExpanded,
+  onToggleExpand,
+  onNavigateTarget,
 }: {
   card: (typeof SOLUTION_CARDS)[number];
-  onClick: () => void;
+  isExpanded: boolean;
+  onToggleExpand: () => void;
+  onNavigateTarget: () => void;
 }) {
   return (
-    <motion.button
-      type="button"
-      onClick={onClick}
-      whileHover={{ y: -6 }}
+    <motion.div
+      whileHover={{ y: -4 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative h-[410px] sm:h-[440px] w-full rounded-[2rem] overflow-hidden bg-[#51372E] text-left text-[#F2EAE5] border border-[#D8CEC4] soft-card-shadow cursor-pointer flex flex-col justify-between p-6 sm:p-7"
+      className="group relative h-[350px] sm:h-[420px] w-full rounded-[2rem] overflow-hidden bg-[#51372E] text-left text-[#F2EAE5] border border-[#D8CEC4] soft-card-shadow flex flex-col justify-between p-5 sm:p-7"
     >
-      <div className="absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <ResilientImage
           src={card.image}
           alt={card.alt}
@@ -185,28 +187,58 @@ function CalmPillarCard({
           aria-hidden="true"
           className="absolute inset-0"
           style={{
-            background:
-              'linear-gradient(180deg, rgba(50,32,25,0.44) 0%, rgba(50,32,25,0.16) 38%, rgba(50,32,25,0.74) 68%, rgba(40,24,19,0.94) 100%)',
+            background: isExpanded
+              ? 'linear-gradient(180deg, rgba(42,23,12,0.5) 0%, rgba(42,23,12,0.72) 45%, rgba(40,24,19,0.96) 100%)'
+              : 'linear-gradient(180deg, rgba(42,23,12,0.38) 0%, rgba(42,23,12,0.12) 42%, rgba(42,23,12,0.78) 78%, rgba(40,24,19,0.94) 100%)',
           }}
         />
       </div>
 
       <div className="relative z-10 flex items-center justify-between gap-3">
-        <span className="text-[12.5px] font-medium text-[#F2EAE5] bg-[#51372E]/62 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15">
+        <span className="text-[12px] font-medium text-[#F2EAE5] bg-[#2A170C]/65 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15">
           {card.eyebrow}
         </span>
-        <span className="w-9 h-9 rounded-full bg-[#752D43] text-[#F2EAE5] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">
-          <ArrowRight className="w-4 h-4" />
-        </span>
+        <button
+          type="button"
+          onClick={onToggleExpand}
+          aria-expanded={isExpanded}
+          aria-label={isExpanded ? `Collapse ${card.eyebrow}` : `Expand ${card.eyebrow}`}
+          className="w-9 h-9 rounded-full bg-white/15 hover:bg-[#752D43] text-[#F2EAE5] flex items-center justify-center shrink-0 transition-all duration-300 cursor-pointer backdrop-blur-md border border-white/20"
+        >
+          <Plus className={`w-4 h-4 transition-transform duration-300 ${isExpanded ? 'rotate-45' : ''}`} />
+        </button>
       </div>
 
       <div className="relative z-10">
-        <h3 className="text-[23px] sm:text-[25px] font-medium leading-[1.16] tracking-[-0.02em] text-[#F2EAE5] mb-2.5">
-          {card.title}
-        </h3>
-        <p className="text-[14px] leading-[1.6] text-[#F2EAE5]/92">{card.body}</p>
+        <button
+          type="button"
+          onClick={onToggleExpand}
+          className="text-left w-full cursor-pointer"
+        >
+          <h3 className="text-[21px] sm:text-[24px] font-medium leading-[1.18] tracking-[-0.02em] text-[#F2EAE5]">
+            {card.title}
+          </h3>
+        </button>
+
+        <div
+          className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+            isExpanded ? 'grid-rows-[1fr] mt-3' : 'grid-rows-[0fr]'
+          }`}
+        >
+          <div className="overflow-hidden">
+            <p className="text-[13.5px] leading-[1.6] text-[#F2EAE5]/90 mb-3.5">{card.body}</p>
+            <button
+              type="button"
+              onClick={onNavigateTarget}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FAF6F3] hover:bg-white text-[#752D43] text-[13px] font-semibold transition-colors cursor-pointer"
+            >
+              <span>Explore {card.eyebrow}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
       </div>
-    </motion.button>
+    </motion.div>
   );
 }
 
@@ -276,6 +308,7 @@ export function SanctuaryScrollStory({
   const [manualSlide, setManualSlide] = useState(0);
   const [scrollBeatIndex, setScrollBeatIndex] = useState(0);
   const [isSlideshowPaused, setIsSlideshowPaused] = useState(false);
+  const [expandedCard, setExpandedCard] = useState<string | null>(null);
 
   useEffect(() => {
     const handleResize = () => {
@@ -526,6 +559,7 @@ export function SanctuaryScrollStory({
                   whileHover={{ y: -2, scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => {
+                    window.dispatchEvent(new Event('vanvita:open-finder'));
                     const el = document.querySelector('#yoga-finder');
                     if (el) {
                       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -757,7 +791,7 @@ export function SanctuaryScrollStory({
       <WellbeingSvgPillarsStrip />
 
       {/* BEAT 5 — RISING #F2EAE5 SOLUTIONS PANEL */}
-      <section className="relative z-20 bg-[#F2EAE5] pt-14 sm:pt-18 pb-16 lg:pb-24 overflow-hidden">
+      <section className="relative z-20 bg-[#F2EAE5] pt-12 sm:pt-16 pb-14 lg:pb-20 overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 right-10 w-[440px] h-[440px] rounded-full bg-[#752D43]/7 blur-[110px] animate-blob-slow"
@@ -767,30 +801,33 @@ export function SanctuaryScrollStory({
           className="pointer-events-none absolute bottom-0 left-0 w-[420px] h-[420px] rounded-full bg-[#F5EAE8]/65 blur-[105px] animate-blob-slow-reverse"
         />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-6">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div className="max-w-2xl">
-              <p className="text-[13.5px] font-medium text-[#5A1E31] mb-3">Three Core Pathways</p>
-              <h2 className="text-[36px] sm:text-[48px] lg:text-[54px] font-normal leading-[1.06] tracking-[-0.025em] text-[#51372E]">
-                Supporting every chapter with calm, practical{' '}
-                <span className="font-cursive text-[50px] sm:text-[66px] lg:text-[74px] text-[#752D43] font-normal leading-none">
+              <p className="text-[13px] font-medium text-[#5A1E31] mb-2">Three Core Pathways</p>
+              <h2 className="text-[30px] sm:text-[44px] lg:text-[50px] font-normal leading-[1.08] tracking-[-0.025em] text-[#51372E]">
+                Supporting every chapter with calm{' '}
+                <span className="font-cursive text-[44px] sm:text-[62px] lg:text-[70px] text-[#752D43] font-normal leading-none">
                   care.
                 </span>
               </h2>
             </div>
 
-            <p className="text-[15.5px] leading-[1.68] text-[#634B41] max-w-sm">
-              From live online sessions and 1-on-1 coaching to corporate burnout pilots, licensed
-              India retreats, and our supervised HerWAY postpartum pathway.
+            <p className="text-[12.5px] font-medium text-[#752D43]">
+              Tap + on any card to read more
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
             {SOLUTION_CARDS.map((card) => (
               <CalmPillarCard
                 key={card.eyebrow}
                 card={card}
-                onClick={() => onNavigate(card.target)}
+                isExpanded={expandedCard === card.eyebrow}
+                onToggleExpand={() =>
+                  setExpandedCard((prev) => (prev === card.eyebrow ? null : card.eyebrow))
+                }
+                onNavigateTarget={() => onNavigate(card.target)}
               />
             ))}
           </div>

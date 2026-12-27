@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Brain,
   CheckCircle2,
   HeartHandshake,
+  Plus,
   RotateCcw,
   Sparkles,
   UserCheck,
@@ -30,6 +31,7 @@ import {
 } from './WellbeingIllustrations';
 
 interface YogaSpecialistFinderProps {
+  collapsible?: boolean;
   onBookRecommendation: (
     recommendation: YogaFinderRecommendation,
     answers: YogaFinderAnswers
@@ -220,14 +222,23 @@ const FINDER_STEPS: FinderStep[] = [
 ];
 
 export function YogaSpecialistFinder({
+  collapsible = false,
   onBookRecommendation,
   onNavigate,
 }: YogaSpecialistFinderProps) {
   const {
     cms: { specialists, yogaStyles, siteContent },
   } = useVanvitaCms();
+  const [isExpanded, setIsExpanded] = useState(!collapsible);
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<YogaFinderAnswers>(INITIAL_ANSWERS);
+
+  useEffect(() => {
+    if (!collapsible) return;
+    const handleOpen = () => setIsExpanded(true);
+    window.addEventListener('vanvita:open-finder', handleOpen);
+    return () => window.removeEventListener('vanvita:open-finder', handleOpen);
+  }, [collapsible]);
   const [recommendation, setRecommendation] =
     useState<YogaFinderRecommendation | null>(null);
 
@@ -262,28 +273,55 @@ export function YogaSpecialistFinder({
     : null;
 
   return (
-    <SectionEntrance id="yoga-finder" className="relative py-16 lg:py-24">
-      <div className="max-w-6xl mx-auto px-6">
+    <SectionEntrance id="yoga-finder" className="relative py-10 sm:py-14 lg:py-18">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <RevealOnScroll>
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="inline-flex items-center gap-1.5 font-display tracking-[0.18em] uppercase text-[11.5px] font-semibold text-[#752D43] bg-[#FBF0F2] border border-[#752D43]/20 px-4 py-1.5 rounded-full mb-4">
+          <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
+            <span className="inline-flex items-center gap-1.5 font-display tracking-[0.18em] uppercase text-[11px] font-semibold text-[#752D43] bg-[#FBF0F2] border border-[#752D43]/20 px-3.5 py-1.5 rounded-full mb-3">
               <Sparkles className="w-3.5 h-3.5 text-[#E8508A]" />
               <span>{siteContent.finderEyebrow}</span>
             </span>
-            <h2 className="font-serif text-[34px] sm:text-[46px] font-normal leading-[1.08] tracking-[-0.02em] text-[#3B2314] mb-3">
+            <h2 className="font-serif text-[28px] sm:text-[42px] font-normal leading-[1.08] tracking-[-0.02em] text-[#3B2314]">
               {siteContent.finderTitlePrefix}{' '}
-              <span className="font-cursive text-[48px] sm:text-[62px] text-[#E8508A] font-normal leading-none">
+              <span className="font-cursive text-[40px] sm:text-[58px] text-[#E8508A] font-normal leading-none">
                 {siteContent.finderTitleAccent}
               </span>{' '}
               {siteContent.finderTitleSuffix}
             </h2>
-            <p className="text-[15.5px] leading-[1.65] text-[#6E5343]">
-              {siteContent.finderSubtitle}
-            </p>
+            {!collapsible && (
+              <p className="text-[15px] leading-[1.65] text-[#6E5343] mt-2.5">
+                {siteContent.finderSubtitle}
+              </p>
+            )}
           </div>
         </RevealOnScroll>
 
-        <div className="bg-white rounded-[2.5rem] border border-[#D8CEC4] soft-card-shadow overflow-hidden">
+        {collapsible && !isExpanded ? (
+          <div className="max-w-4xl mx-auto bg-white rounded-[2rem] border border-[#D8CEC4] soft-card-shadow p-5 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-5">
+            <div className="flex items-center gap-4 text-left">
+              <div className="w-14 h-14 rounded-2xl bg-[#FBF0F2] border border-[#752D43]/15 text-[#752D43] flex items-center justify-center shrink-0">
+                <SvgLotusMeditation className="w-9 h-9" />
+              </div>
+              <div>
+                <p className="font-serif text-[19px] sm:text-[22px] text-[#3B2314] leading-snug">
+                  Need a deeper 5-step match?
+                </p>
+                <p className="text-[13px] text-[#6E5343]">
+                  Optional full matching across all 13 yoga styles &amp; senior specialists.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsExpanded(true)}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#FAF6F3] hover:bg-[#752D43] text-[#752D43] hover:text-white border border-[#752D43]/25 text-[13.5px] font-semibold transition-colors cursor-pointer shrink-0 min-h-[44px]"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Expand 5-Step Matcher</span>
+            </button>
+          </div>
+        ) : (
+        <div className="bg-white rounded-[2rem] sm:rounded-[2.5rem] border border-[#D8CEC4] soft-card-shadow overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left Minimal Step Rail */}
             <div className="lg:col-span-4 bg-[#FAF6F3] border-b lg:border-b-0 lg:border-r border-[#E8E0D7] p-5 sm:p-7 lg:p-9 flex flex-col justify-between gap-4 lg:gap-8">
@@ -601,6 +639,7 @@ export function YogaSpecialistFinder({
             </div>
           </div>
         </div>
+        )}
       </div>
     </SectionEntrance>
   );
