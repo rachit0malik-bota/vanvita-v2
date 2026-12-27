@@ -100,29 +100,29 @@ const ONBOARDING_QUESTIONS = [
   {
     key: 'region' as const,
     step: '03',
-    shortLabel: 'Time Zone',
-    question: 'Which schedule window suits you best?',
-    helper: 'We pair you with live teachers in your exact morning or evening window.',
+    shortLabel: 'Timing',
+    question: 'When do you like to step on the mat?',
+    helper: 'All live session windows automatically sync to your device clock.',
     options: [
       {
-        value: 'europe-live',
-        label: 'Europe · GMT / CET',
-        detail: 'Live morning energy and early evening unwind sessions across Europe.',
+        value: 'morning-sync',
+        label: 'Morning focus (device time)',
+        detail: 'Calm start before work with breath and spinal awakening.',
       },
       {
-        value: 'usa-live',
-        label: 'USA · EST / CST / PST',
-        detail: 'Tailored North American morning and midday nervous-system sessions.',
+        value: 'evening-sync',
+        label: 'Midday or evening unwind',
+        detail: 'Release accumulated tension and calm the nervous system.',
       },
       {
         value: 'india-retreat',
-        label: 'India Retreats + Online Prep',
-        detail: 'Combine weekly live preparation with licensed Rishikesh/India stays.',
+        label: 'Retreats + live home prep',
+        detail: 'Combine weekly live preparation with immersive India stays.',
       },
       {
         value: 'free-intro',
         label: 'Free 20-Min Intro first',
-        detail: 'Meet your matched teacher one-to-one before choosing a plan.',
+        detail: 'Meet your matched teacher one-to-one before picking a plan.',
       },
     ],
   },
@@ -133,7 +133,7 @@ function computeOnboardingRecommendation(
 ): ConsumerOnboardingResult {
   const issue = answers.issue || 'stress-burnout';
   const rhythm = answers.rhythm || 'live-classes';
-  const region = answers.region || 'europe-live';
+  const region = answers.region || 'morning-sync';
 
   const issueLabel =
     ONBOARDING_QUESTIONS[0].options.find((o) => o.value === issue)?.label ||
@@ -143,7 +143,7 @@ function computeOnboardingRecommendation(
     'Live guided classes';
   const regionLabel =
     ONBOARDING_QUESTIONS[2].options.find((o) => o.value === region)?.label ||
-    'Europe & USA Live';
+    'Synced to your device';
 
   if (issue === 'postpartum') {
     return {
