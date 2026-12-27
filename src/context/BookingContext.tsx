@@ -19,6 +19,7 @@ import {
   YogaFinderAnswers,
   YogaFinderRecommendation,
 } from '../types/vanvita';
+import type { ConsumerOnboardingResult } from '../components/ConsumerOnboarding';
 import { useVanvitaCms } from './VanvitaCmsContext';
 
 const STORAGE_KEY = 'vanvita_saved_inquiries_v1';
@@ -63,6 +64,7 @@ interface BookingContextValue {
     recommendation: YogaFinderRecommendation,
     answers: YogaFinderAnswers
   ) => void;
+  bookOnboardingPlan: (result: ConsumerOnboardingResult) => void;
   selectYogaStyle: (styleName: string, masterId: string) => void;
   bookFromBlog: (masterId: string, postTitle: string) => void;
   requestBusinessProposal: (programId: string, summaryNotes: string) => void;
@@ -213,6 +215,23 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       });
     };
 
+    const bookOnboardingPlan: BookingContextValue['bookOnboardingPlan'] = (
+      result
+    ) => {
+      const targetInquiryType =
+        result.targetPage === 'herway'
+          ? 'herway-pilot'
+          : result.targetPage === 'business'
+            ? 'business-program'
+            : 'free-intro';
+      openConcierge({
+        inquiryType: targetInquiryType,
+        masterId: result.specialistId,
+        contextLabel: result.recommendedPlanTitle,
+        prefilledNotes: `${result.inquiryContext}. Recommended Style: ${result.recommendedStyle}.`,
+      });
+    };
+
     const selectYogaStyle: BookingContextValue['selectYogaStyle'] = (
       styleName,
       masterId
@@ -300,6 +319,7 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
       selectMaster,
       bookFromLibrary,
       bookFinderRecommendation,
+      bookOnboardingPlan,
       selectYogaStyle,
       bookFromBlog,
       requestBusinessProposal,

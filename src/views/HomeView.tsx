@@ -1,5 +1,6 @@
 'use client';
 
+import { ConsumerOnboarding } from '../components/ConsumerOnboarding';
 import { SanctuaryScrollStory } from '../components/SanctuaryScrollStory';
 import { TestimonialsSection } from '../components/TestimonialsSection';
 import { YogaSpecialistFinder } from '../components/YogaSpecialistFinder';
@@ -14,6 +15,7 @@ export function HomeView() {
     activeInquiryCount,
     openInquiries,
     bookFinderRecommendation,
+    bookOnboardingPlan,
     selectYogaStyle,
     selectMaster,
   } = useBooking();
@@ -25,6 +27,10 @@ export function HomeView() {
         onNavigate={navigateTo}
         activeInquiryCount={activeInquiryCount}
         onOpenInquiries={openInquiries}
+      />
+      <ConsumerOnboarding
+        onBookWithPlan={bookOnboardingPlan}
+        onNavigate={navigateTo}
       />
       <YogaSpecialistFinder
         onBookRecommendation={bookFinderRecommendation}

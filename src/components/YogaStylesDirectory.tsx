@@ -6,6 +6,12 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useVanvitaCms } from '../context/VanvitaCmsContext';
 import { PageRoute, YogaStyleCategory } from '../types/vanvita';
 import { RevealOnScroll, SectionEntrance } from './RevealOnScroll';
+import {
+  SvgBalancePose,
+  SvgBreathWave,
+  SvgLotusLeaves,
+  SvgLotusMeditation,
+} from './WellbeingIllustrations';
 
 interface YogaStylesDirectoryProps {
   onSelectStyle: (styleName: string, masterId: string) => void;
@@ -216,15 +222,28 @@ export function YogaStylesDirectory({
                   const master = specialists.find(
                     (m) => m.id === style.recommendedMasterId
                   );
+                  const CategorySvg =
+                    style.category === 'Foundation & flow'
+                      ? SvgBalancePose
+                      : style.category === 'Calm & recovery'
+                        ? SvgLotusMeditation
+                        : style.category === 'Breath practices'
+                          ? SvgBreathWave
+                          : SvgLotusLeaves;
                   return (
                     <div
                       key={style.id}
                       className="bg-white rounded-[1.75rem] border border-[#D8CEC4] hover:border-[#752D43]/40 soft-card-shadow p-5 flex flex-col justify-between gap-4 transition-colors"
                     >
                       <div>
-                        <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#752D43] bg-[#FBF0F2] px-2.5 py-1 rounded-full mb-3">
-                          {style.bestFor}
-                        </span>
+                        <div className="flex items-start justify-between gap-3 mb-3">
+                          <span className="inline-block text-[12px] font-medium text-[#752D43] bg-[#FBF0F2] px-3 py-1 rounded-full">
+                            {style.bestFor}
+                          </span>
+                          <span className="w-10 h-10 rounded-xl bg-[#FAF6F3] border border-[#D8CEC4] text-[#752D43] flex items-center justify-center shrink-0">
+                            <CategorySvg className="w-7 h-7" />
+                          </span>
+                        </div>
                         <h3 className="text-[18px] font-medium text-[#3B2314] mb-1.5">
                           {style.name}
                         </h3>
@@ -233,8 +252,8 @@ export function YogaStylesDirectory({
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-[#EAE1DA] space-y-2.5">
-                        <p className="text-[12px] text-[#6E5343]">
+                      <div className="pt-3 border-t border-[#EAE1DA] space-y-3">
+                        <p className="text-[12.5px] text-[#6E5343]">
                           <span className="font-medium text-[#3B2314]">Fits:</span>{' '}
                           {style.fitsProgrammes}
                         </p>
@@ -243,7 +262,7 @@ export function YogaStylesDirectory({
                           onClick={() =>
                             onSelectStyle(style.name, style.recommendedMasterId)
                           }
-                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#752D43] hover:text-[#5A1E31] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FBF0F2] hover:bg-[#752D43] text-[13px] font-semibold text-[#752D43] hover:text-white transition-colors cursor-pointer"
                         >
                           <span>
                             Try with {master ? master.name.split(' ')[0] : 'Specialist'}

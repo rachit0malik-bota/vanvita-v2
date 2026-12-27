@@ -21,6 +21,13 @@ import {
 } from '../types/vanvita';
 import { ResilientImage } from './ResilientImage';
 import { RevealOnScroll, SectionEntrance } from './RevealOnScroll';
+import {
+  SvgBalancePose,
+  SvgBreathWave,
+  SvgCircadianSchedule,
+  SvgLotusLeaves,
+  SvgLotusMeditation,
+} from './WellbeingIllustrations';
 
 interface YogaSpecialistFinderProps {
   onBookRecommendation: (
@@ -279,17 +286,17 @@ export function YogaSpecialistFinder({
         <div className="bg-white rounded-[2.5rem] border border-[#D8CEC4] soft-card-shadow overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left Minimal Step Rail */}
-            <div className="lg:col-span-4 bg-[#FAF6F3] border-b lg:border-b-0 lg:border-r border-[#E8E0D7] p-7 sm:p-9 flex flex-col justify-between gap-8">
+            <div className="lg:col-span-4 bg-[#FAF6F3] border-b lg:border-b-0 lg:border-r border-[#E8E0D7] p-5 sm:p-7 lg:p-9 flex flex-col justify-between gap-4 lg:gap-8">
               <div>
                 <p className="text-[12px] font-display tracking-[0.16em] uppercase font-semibold text-[#752D43] mb-2">
                   Mind &amp; Body Matching
                 </p>
-                <p className="text-[14px] leading-[1.65] text-[#6E5343] mb-6">
+                <p className="hidden lg:block text-[14px] leading-[1.65] text-[#6E5343] mb-6">
                   Whether you need desk posture relief, nervous-system calm, deeper sleep,
                   or postpartum support, each choice refines your personal plan.
                 </p>
 
-                <div className="space-y-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-2 lg:space-y-0.5">
                   {FINDER_STEPS.map((step, idx) => {
                     const isCompleted = Boolean(answers[step.key]);
                     const isCurrent = !recommendation && idx === stepIndex;
@@ -302,7 +309,9 @@ export function YogaSpecialistFinder({
                           if (idx <= stepIndex || isCompleted) setStepIndex(idx);
                         }}
                         disabled={!isCompleted && idx > stepIndex}
-                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-[13px] transition-colors ${
+                        className={`w-full flex items-center justify-between px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-left text-[12.5px] sm:text-[13px] transition-colors ${
+                          idx === FINDER_STEPS.length - 1 ? 'col-span-2 sm:col-span-1' : ''
+                        } ${
                           isCurrent
                             ? 'bg-[#752D43] text-[#FAF6F3] font-medium'
                             : isCompleted
@@ -331,7 +340,7 @@ export function YogaSpecialistFinder({
             </div>
 
             {/* Right Interactive Quiz / Matched Result */}
-            <div className="lg:col-span-8 p-7 sm:p-10">
+            <div className="lg:col-span-8 p-5 sm:p-8 lg:p-10">
               <AnimatePresence mode="wait">
                 {!recommendation ? (
                   <motion.div
@@ -361,22 +370,44 @@ export function YogaSpecialistFinder({
                       </div>
                     </div>
 
-                    <h3 className="font-serif text-[25px] sm:text-[30px] font-normal text-[#3B2314] leading-snug mb-2">
-                      {currentStep.question}
-                    </h3>
-                    <p className="text-[14px] text-[#6E5343] mb-6">
-                      {currentStep.helper}
-                    </p>
+                    <div className="flex items-start justify-between gap-4 mb-6">
+                      <div>
+                        <h3 className="font-serif text-[25px] sm:text-[30px] font-normal text-[#3B2314] leading-snug mb-2">
+                          {currentStep.question}
+                        </h3>
+                        <p className="text-[14px] text-[#6E5343]">
+                          {currentStep.helper}
+                        </p>
+                      </div>
+                      <div className="hidden sm:flex w-14 h-14 rounded-2xl bg-[#FBF0F2] border border-[#752D43]/15 text-[#752D43] items-center justify-center shrink-0">
+                        {stepIndex === 0 ? (
+                          <SvgBalancePose className="w-9 h-9" />
+                        ) : stepIndex === 1 ? (
+                          <SvgLotusMeditation className="w-9 h-9" />
+                        ) : stepIndex === 2 ? (
+                          <SvgBreathWave className="w-9 h-9" />
+                        ) : stepIndex === 3 ? (
+                          <SvgCircadianSchedule className="w-9 h-9" />
+                        ) : (
+                          <SvgLotusLeaves className="w-9 h-9" />
+                        )}
+                      </div>
+                    </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                      {currentStep.options.map((opt) => {
+                      {currentStep.options.map((opt, idx) => {
                         const isSelected = currentAnswer === opt.value;
+                        const spanFull =
+                          currentStep.options.length % 2 === 1 &&
+                          idx === currentStep.options.length - 1;
                         return (
                           <button
                             key={opt.value}
                             type="button"
                             onClick={() => handleSelectOption(opt.value)}
                             className={`text-left p-4 sm:p-5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-1.5 ${
+                              spanFull ? 'sm:col-span-2' : ''
+                            } ${
                               isSelected
                                 ? 'bg-[#752D43] border-[#752D43] text-[#FAF6F3] shadow-sm'
                                 : 'bg-[#FAF6F3] border-[#D8CEC4] hover:border-[#752D43]/45 hover:bg-[#FBF0F2]/55 text-[#3B2314]'

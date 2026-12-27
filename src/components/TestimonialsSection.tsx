@@ -11,14 +11,14 @@ interface TestimonialsSectionProps {
 export function TestimonialsSection({ onSelectMaster }: TestimonialsSectionProps) {
   return (
     <SectionEntrance id="testimonials" className="relative py-20 lg:py-28 overflow-hidden">
-      {/* Faded dark-orange & morning eucalyptus atmospheric blobs */}
+      {/* Subtle burgundy & rose ambient atmospheric blobs */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-10 left-1/4 w-96 h-96 rounded-full bg-[#752D43]/10 blur-[100px] animate-blob-slow"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-1/5 w-96 h-96 rounded-full bg-[#D9EEDB]/75 blur-[96px] animate-blob-slow-reverse"
+        className="pointer-events-none absolute bottom-0 right-1/5 w-96 h-96 rounded-full bg-[#F5EAE8]/75 blur-[96px] animate-blob-slow-reverse"
       />
 
       <div className="relative z-10 max-w-6xl mx-auto px-6">
@@ -98,7 +98,7 @@ export function TestimonialsSection({ onSelectMaster }: TestimonialsSectionProps
                           const masterSlug = item.masterName.toLowerCase().replace(/\s+/g, '-');
                           onSelectMaster(masterSlug);
                         }}
-                        className="text-[12px] font-medium text-[#5A1E31] hover:text-[#51372E] transition-colors cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#FBF0F2] hover:bg-[#752D43] text-[12.5px] font-semibold text-[#752D43] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                       >
                         Practice with {item.masterName.split(' ')[0]} →
                       </button>

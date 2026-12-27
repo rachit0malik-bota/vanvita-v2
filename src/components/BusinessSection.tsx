@@ -2,13 +2,12 @@
 
 import { useMemo, useState } from 'react';
 import { ArrowRight, Building2, Check } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   BUSINESS_PROGRAMS,
   INDIA_RETREAT_IMAGE,
-  INDIA_RETREAT_POSTER,
-  INDIA_RETREAT_VIDEO,
 } from '../data/vanvitaData';
+import { ResilientImage } from './ResilientImage';
 import { RevealOnScroll, SectionEntrance } from './RevealOnScroll';
 
 interface BusinessSectionProps {
@@ -40,7 +39,6 @@ export function BusinessSection({
   onExploreFullBusiness,
   onRequestProposal,
 }: BusinessSectionProps) {
-  const prefersReducedMotion = Boolean(useReducedMotion());
   const [teamSizeId, setTeamSizeId] = useState(TEAM_SIZES[0].id);
   const [contractId, setContractId] = useState(CONTRACT_MODELS[0].id);
   const [addonId, setAddonId] = useState(RETREAT_ADDONS[1].id);
@@ -117,31 +115,26 @@ export function BusinessSection({
           </div>
         </RevealOnScroll>
 
-        {/* Full-Width Living India Retreat Sunrise Courtyard Cinema Banner */}
+        {/* Full-Width Authentic Rishikesh Himalayan Sunrise Banner */}
         <RevealOnScroll delay={0.08} className="mb-12">
-          <div className="relative rounded-[2.5rem] overflow-hidden border border-[#D8CEC4] soft-card-shadow bg-[#51372E] h-[340px] sm:h-[440px]">
-            <video
-              src={INDIA_RETREAT_VIDEO}
-              poster={INDIA_RETREAT_POSTER}
-              autoPlay={!prefersReducedMotion}
-              muted
-              loop
-              playsInline
-              preload="metadata"
+          <div className="relative rounded-[2.5rem] overflow-hidden border border-[#D8CEC4] soft-card-shadow bg-[#2A170C] h-[340px] sm:h-[440px]">
+            <ResilientImage
+              src={INDIA_RETREAT_IMAGE}
+              alt="Morning golden sunlight over Himalayan hills and Rishikesh river retreat setting"
+              fallbackTitle="Corporate Retreats in India"
               className="w-full h-full object-cover object-center"
-              aria-label="Tranquil carved teakwood yoga retreat courtyard in India at sunrise beside a misty reflecting pool"
             />
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(180deg, rgba(50,32,25,0.22) 0%, rgba(50,32,25,0.34) 48%, rgba(40,24,19,0.92) 100%)',
+                  'linear-gradient(180deg, rgba(42,23,12,0.18) 0%, rgba(42,23,12,0.34) 48%, rgba(42,23,12,0.92) 100%)',
               }}
             />
             <div className="absolute bottom-7 left-7 right-7 flex flex-col md:flex-row md:items-end justify-between gap-4 text-[#F2EAE5]">
               <div className="max-w-xl">
-                <p className="text-[13px] font-medium text-[#E8899D] mb-2">
+                <p className="text-[13px] font-medium text-[#FF9EBA] mb-2">
                   Paid Pilot · Quarterly &amp; Annual Contracts · Licensed Partners in India
                 </p>
                 <p className="text-[22px] sm:text-[28px] font-medium leading-snug text-[#F2EAE5]">
@@ -149,7 +142,7 @@ export function BusinessSection({
                   leadership retreats in India.
                 </p>
               </div>
-              <div className="text-[13px] font-medium text-[#F2EAE5] whitespace-nowrap shrink-0 bg-[#51372E]/70 backdrop-blur-md px-4 py-2 rounded-full border border-white/20">
+              <div className="text-[13px] font-medium text-[#F2EAE5] whitespace-nowrap shrink-0 bg-[#2A170C]/70 backdrop-blur-md px-4 py-2 rounded-full border border-white/20">
                 Europe · USA · India Retreats
               </div>
             </div>

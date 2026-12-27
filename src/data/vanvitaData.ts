@@ -21,40 +21,40 @@ import {
 } from '../types/vanvita';
 
 export const DAWN_SANCTUARY_IMAGE =
-  '/assets/aistudio/hero_burgundy_rose_first_frame.jpg';
+  '/images/hero-community-themed.jpg';
 
 export const HERWAY_SANCTUARY_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-114.jpg_d8c0a38e.jpeg';
+  '/images/rishikesh-somatic-pelvic.jpg';
 
 export const INDIA_RETREAT_IMAGE =
-  '/images/india_retreat_courtyard_1795193271907.jpg';
+  '/images/rishikesh-himalaya-sunrise.jpg';
 
 export const BUSINESS_SANCTUARY_IMAGE =
-  '/assets/aistudio/DANA_JOGA_STRAUTMAL_I-109_websize.jpg_3f80f65c.jpeg';
+  '/images/rishikesh-studio-duo.jpg';
 
 export const ABOUT_LEAD_PORTRAIT_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-165.jpg_32e94bc1.jpeg';
+  '/images/rishikesh-lead-portrait.jpg';
 
 export const ABOUT_MALA_HANDS_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-27.jpg_4b3dfa2e.jpeg';
+  '/images/rishikesh-journal-circle.jpg';
 
 export const SOUND_BOWL_WATER_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-281.jpg_6d6ba041.jpeg';
+  '/images/rishikesh-ganga-shore.jpg';
 
 export const PAVILION_BOWLS_PROFILE_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-313.jpg_761bd277.jpeg';
+  '/images/rishikesh-coaching-session.jpg';
 
 export const GROUNDING_HANDS_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-177.jpg_8a990aea.jpeg';
+  '/images/hero-breathwork-themed.jpg';
 
 export const MEADOW_SKY_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-45.jpg_2798447e.jpeg';
+  '/images/rishikesh-hilltop-stillness.jpg';
 
 export const LAVENDER_PAVILION_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-14.jpg_88c865e2.jpeg';
+  '/images/hero-savasana-themed.jpg';
 
 export const GARDEN_BREEZE_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-94.jpg_6dbf3e23.jpeg';
+  '/images/rishikesh-riverside-joy.jpg';
 
 export const HERO_FLYIN_VIDEO =
   '/assets/aistudio/hero_burgundy_rose_scroll.mp4';
@@ -385,28 +385,28 @@ export const BUSINESS_PROGRAMS: BusinessProgram[] = [
 ];
 
 export const HERO_LIVING_SANCTUARY_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-165.jpg_32e94bc1.jpeg';
+  '/images/rishikesh-ganga-warrior.jpg';
 
 export const HERO_CEDAR_SANCTUARY_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-45.jpg_2798447e.jpeg';
+  '/images/rishikesh-himalaya-sunrise.jpg';
 
 export const COACHING_BREATHWORK_IMAGE =
-  '/assets/aistudio/DANA_JOGA_STRAUTMAL_I-109_websize.jpg_3f80f65c.jpeg';
+  '/images/rishikesh-coaching-session.jpg';
 
 export const LIBRARY_NADI_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-264.jpg_b54840e7.jpeg';
+  '/images/hero-breathwork-themed.jpg';
 
 export const LIBRARY_SOMATIC_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-293.jpg_2ce97b4d.jpeg';
+  '/images/rishikesh-ganga-warrior.jpg';
 
 export const LIBRARY_RESTORATIVE_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-132.jpg_6ec73d03.jpeg';
+  '/images/hero-savasana-themed.jpg';
 
 export const LIBRARY_TRAVEL_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-25.jpg_c0f51dd5.jpeg';
+  '/images/rishikesh-riverside-joy.jpg';
 
 export const LIBRARY_NIDRA_IMAGE =
-  '/assets/aistudio/Joga_Strautmali_08082026-343.jpg_dbf18600.jpeg';
+  '/images/rishikesh-journal-circle.jpg';
 
 export const GLOBAL_METRICS = [
   { value: 'EU & US', label: 'Live Timezone Schedule' },

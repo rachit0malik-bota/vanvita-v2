@@ -6,6 +6,7 @@ import {
   ABOUT_LEAD_PORTRAIT_IMAGE,
   ABOUT_MALA_HANDS_IMAGE,
   GARDEN_BREEZE_IMAGE,
+  INDIA_RETREAT_IMAGE,
   LAVENDER_PAVILION_IMAGE,
   MEADOW_SKY_IMAGE,
   SOUND_BOWL_WATER_IMAGE,
@@ -97,58 +98,55 @@ export function AboutSection({
           </div>
         </RevealOnScroll>
 
-        {/* Full-width Sanctuary Architectural Film (Featured Fly-In Experience) */}
+        {/* Full-width Authentic Rishikesh Sanctuary Landscape */}
         <RevealOnScroll delay={0.1} className="mb-12">
-          <div className="relative rounded-[2.5rem] overflow-hidden border border-[#D8CEC4]/60 soft-card-shadow h-[320px] sm:h-[460px] bg-[#3B2314]">
-            <video
-              src="/assets/aistudio/hero_flyin_scrub.mp4"
-              poster="/assets/aistudio/hero_flyin_first_frame.jpg"
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="w-full h-full object-cover brightness-[0.96]"
+          <div className="relative rounded-[2.5rem] overflow-hidden border border-[#D8CEC4]/60 soft-card-shadow h-[320px] sm:h-[460px] bg-[#2A170C]">
+            <ResilientImage
+              src={INDIA_RETREAT_IMAGE}
+              alt="Morning sunbeams spilling over Rishikesh foothills and calm river waters"
+              fallbackTitle="Rishikesh Retreat Roots"
+              className="w-full h-full object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#3B2314]/85 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#2A170C]/85 via-transparent to-transparent pointer-events-none" />
             <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 text-[#F2EAE5]">
               <div>
-                <p className="font-display tracking-[0.2em] uppercase text-[11.5px] font-medium text-[#E8508A] mb-1.5">
-                  Sanctuary Architecture &amp; Atmosphere
+                <p className="font-display tracking-[0.2em] uppercase text-[11.5px] font-medium text-[#FF9EBA] mb-1.5">
+                  Rishikesh Foothills &amp; Daily Studio Roots
                 </p>
                 <h3 className="font-serif text-[22px] sm:text-[28px] font-normal leading-snug">
-                  Nestled in pine hills, designed for quiet daily return.
+                  Rooted in real Himalayan mornings, shared globally every day.
                 </h3>
               </div>
               <span className="self-start sm:self-auto px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-[12px] font-medium tracking-wide">
-                Live Shala Video
+                Rishikesh · EU · USA
               </span>
             </div>
           </div>
         </RevealOnScroll>
 
-        {/* Four Sanctuary Detail Photographs */}
+        {/* Four Authentic Shoot Photographs */}
         <RevealOnScroll delay={0.12} className="mb-14">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {[
               {
                 src: ABOUT_MALA_HANDS_IMAGE,
-                alt: 'Clasped hands resting with wooden mala beads and sage embroidered shawl',
+                alt: 'Small-group mindfulness reflection with journal notes and turquoise bolsters',
                 pos: 'object-center',
               },
               {
                 src: SOUND_BOWL_WATER_IMAGE,
-                alt: 'Mindful sound meditation with water-filled bronze Tibetan singing bowl',
+                alt: 'Grounded group practice by quiet natural boulders along the river',
                 pos: 'object-[50%_20%]',
               },
               {
                 src: LAVENDER_PAVILION_IMAGE,
-                alt: 'Dried lavender wreath and woven dreamcatchers along the timber pavilion wall',
+                alt: 'Restorative savasana session on burgundy mats with warm morning light',
                 pos: 'object-center',
               },
               {
                 src: GARDEN_BREEZE_IMAGE,
-                alt: 'Sunlit feathers and natural sanctuary details moving in the summer garden breeze',
-                pos: 'object-center',
+                alt: 'Outdoor morning stretch overlooking sunlit Himalayan waters',
+                pos: 'object-[50%_20%]',
               },
             ].map((photo) => (
               <div
