@@ -12,7 +12,8 @@ import {
   YogaStyleOffer,
 } from '../types/vanvita';
 
-const CMS_STORAGE_KEY = 'vanvita_cms_store_v1';
+const CMS_STORAGE_KEY = 'vanvita_cms_store_v2';
+const LEGACY_CMS_STORAGE_KEY = 'vanvita_cms_store_v1';
 
 interface VanvitaCmsContextValue {
   cms: VanvitaCmsData;
@@ -40,13 +41,24 @@ const VanvitaCmsContext = createContext<VanvitaCmsContextValue | null>(null);
 
 function loadInitialCmsData(): VanvitaCmsData {
   try {
-    const raw = window.localStorage.getItem(CMS_STORAGE_KEY);
+    const rawV2 = window.localStorage.getItem(CMS_STORAGE_KEY);
+    const raw = rawV2 || window.localStorage.getItem(LEGACY_CMS_STORAGE_KEY);
     if (!raw) return DEFAULT_CMS_DATA;
     const parsed = JSON.parse(raw) as Partial<VanvitaCmsData>;
+    let specialists = Array.isArray(parsed.specialists)
+      ? parsed.specialists
+      : DEFAULT_CMS_DATA.specialists;
+
+    // When migrating from v1 (before Ityka was registered), merge official faculty cleanly
+    if (!rawV2) {
+      const itykaDefault = DEFAULT_CMS_DATA.specialists.find((s) => s.id === 'ityka');
+      if (itykaDefault && !specialists.some((s) => s.id === 'ityka')) {
+        specialists = [...specialists, itykaDefault];
+      }
+    }
+
     return {
-      specialists: Array.isArray(parsed.specialists)
-        ? parsed.specialists
-        : DEFAULT_CMS_DATA.specialists,
+      specialists,
       yogaStyles: Array.isArray(parsed.yogaStyles)
         ? parsed.yogaStyles
         : DEFAULT_CMS_DATA.yogaStyles,

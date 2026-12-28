@@ -130,8 +130,14 @@ export interface MasterTeacher {
   yearsExperience: number;
   availabilityNote: string;
   bio: string;
+  fullBio?: string[];
   imageUrl: string;
   imageAlt: string;
+  galleryImages?: Array<{
+    src: string;
+    alt: string;
+    caption?: string;
+  }>;
 }
 
 export interface ClientTestimonial {

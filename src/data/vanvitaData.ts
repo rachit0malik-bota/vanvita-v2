@@ -301,6 +301,32 @@ export const LIVE_SCHEDULE_CLASSES: LiveScheduleClass[] = [
     level: 'All Levels',
     windowLabel: 'EU Evening · US East Morning',
   },
+  {
+    id: 'cls-thu-2',
+    dayOfWeek: 'Thu',
+    utcHour: 11,
+    utcMinute: 30,
+    durationMinutes: 50,
+    title: 'Therapeutic & Inclusive Hatha-Vinyasa Alignment',
+    modality: 'Yoga',
+    expertId: 'ityka',
+    expertName: 'Ityka',
+    level: 'Adaptive · All Bodies',
+    windowLabel: 'EU Morning',
+  },
+  {
+    id: 'cls-sun-1',
+    dayOfWeek: 'Sun',
+    utcHour: 14,
+    utcMinute: 30,
+    durationMinutes: 50,
+    title: 'Himalayan Yin, Restorative Yoga & Pranayama',
+    modality: 'Meditation',
+    expertId: 'ityka',
+    expertName: 'Ityka',
+    level: 'All Levels',
+    windowLabel: 'EU Evening · US East Morning',
+  },
 ];
 
 export const HERWAY_PILLARS = [
@@ -920,6 +946,97 @@ export const MASTER_TEACHERS: MasterTeacher[] = [
     imageUrl: SOUND_BOWL_WATER_IMAGE,
     imageAlt: 'Close-up of mindful water-filled bronze singing bowl practice in natural morning light',
   },
+  {
+    id: 'ityka',
+    name: 'Ityka',
+    role: 'Senior Yoga Teacher · Therapeutic, Hatha-Vinyasa & Inclusive Alignment',
+    baseCity: 'Ladakh, Himalayas (India)',
+    timezone: 'Asia/Kolkata',
+    lineage:
+      'Diploma in Yogic Science (Yog Vidya Niketan, Vashi, Mumbai) · 200-Hour Ashtanga Yoga TTC (Dr. Ramesh Shetty’s Ashtanga Yogshala) · Prenatal & Postnatal, Pranayama, Anatomy, Biomechanics & Alignment',
+    languages: ['English', 'Hindi'],
+    specialties: [
+      'Therapeutic & Inclusive Yoga',
+      'Hatha & Hatha-Vinyasa',
+      'Yin & Restorative Yoga',
+      'Prenatal & Postnatal',
+      'Pranayama & Meditation',
+    ],
+    yearsExperience: 6,
+    availabilityNote: '10+ yrs practice since 2015 · Live Online, Retreats, Workshops & 1-on-1 Adaptive Sessions',
+    bio: 'Born in the mountains of Himachal Pradesh and now based in Ladakh, Ityka brings over a decade of personal practice (since 2015) and nearly six years of teaching across Hatha, Hatha-Vinyasa, Yin, Restorative, Prenatal/Postnatal, Pranayama, and Meditation—with a deep focus on therapeutic, anatomy-informed, inclusive Yoga adapted to every individual.',
+    fullBio: [
+      'Having been born and brought up in the mountains of Himachal Pradesh, India, Ityka has always been connected to nature and the slow rhythms of life. She now lives in Ladakh, in the heart of the Indian Himalayas. Her journey with Yoga began in 2015, during her college years in Dehradun. What started during a challenging phase of her life gradually grew into a deeper relationship with herself, her body and her surroundings. Over the years, Yoga became a constant in her life, offering her space to explore, learn and grow.',
+      'Her formal education in Yoga began with a Diploma in Yogic Science from Yog Vidya Niketan, Vashi, Mumbai. She went on to complete a 200-hour Ashtanga Yoga Teacher Training at Dr. Ramesh Shetty’s Ashtanga Yogshala. Along the way, she has continued to explore and train in different aspects of Yoga, including Prenatal and Postnatal Yoga, Pranayama, Mindfulness, Meditation, Anatomy, Biomechanics and Alignment. Her learning brings together traditional yogic teachings and a practical understanding of the human body.',
+      'With more than a decade of practice and nearly six years of teaching experience, Ityka has had the opportunity to work with students from different backgrounds, age groups and stages of life. Her teaching includes Hatha, Hatha-Vinyasa, Yin and Restorative Yoga, as well as Pranayama and Meditation. She teaches across different settings, including Yoga Teacher Training programmes, wellness centres and wellness programmes, and also shares her knowledge through workshops, retreats and individual sessions.',
+      'A significant part of her work is centred around Yoga as a therapeutic practice, particularly for people dealing with different health concerns and physical ailments. She works with individuals to develop practices that address their specific needs, support their recovery, improve their physical well-being and help them lead more comfortable and fulfilling lives. Her understanding of human anatomy allows her to work with different bodies, including differently-abled individuals, and adapt practices to make Yoga a more inclusive space where everyone can participate in a way that works for them. She believes in adapting the practice to the individual rather than expecting the individual to adapt to the practice.',
+      'As a teacher, Ityka brings together traditional yogic teachings and modern approaches to offer Yoga as a holistic practice. Her intention is to help students experience Yoga in a way that extends beyond the physical practice and becomes a meaningful part of their lives. For her, Yoga continues to be a journey of learning, unlearning and staying curious.',
+    ],
+    imageUrl: '/images/teachers/ityka/ityka-ladakh-teaching.jpg',
+    imageAlt: 'Ityka guiding outdoor Trikonasana alignment beside a Himalayan river and mountains in Ladakh',
+    galleryImages: [
+      {
+        src: '/images/teachers/ityka/ityka-portrait.jpg',
+        alt: 'Ityka smiling outdoors amidst green foliage',
+        caption: 'Portrait · Ladakh & Himachal roots',
+      },
+      {
+        src: '/images/teachers/ityka/ityka-ladakh-teaching.jpg',
+        alt: 'Ityka assisting a student in Trikonasana alignment outdoors in Ladakh',
+        caption: 'Alignment & outdoor teaching in Ladakh',
+      },
+      {
+        src: '/images/teachers/ityka/ityka-ladakh-vasisthasana.jpg',
+        alt: 'Ityka practicing side plank balance in a green Ladakh valley facing a hillside monastery',
+        caption: 'Ladakh valley balance practice',
+      },
+      {
+        src: '/images/teachers/ityka/ityka-ladakh-rajakapotasana.jpg',
+        alt: 'Ityka practicing King Pigeon backbend on a sunlit Ladakh meadow',
+        caption: 'Sunlit meadow backbend in Ladakh',
+      },
+      {
+        src: '/images/teachers/ityka/ityka-forest-meditation.jpg',
+        alt: 'Ityka seated in quiet Dhyana meditation beneath Himalayan pine trees',
+        caption: 'Pine forest stillness · Himachal Himalayas',
+      },
+      {
+        src: '/images/teachers/ityka/ityka-mountain-crow.jpg',
+        alt: 'Ityka practicing Crow arm balance on a mountain meadow above valley ridges',
+        caption: 'Mountain meadow Kakasana practice',
+      },
+      {
+        src: '/images/teachers/ityka/ityka-himachal-terrace-backbend.jpg',
+        alt: 'Ityka practicing forearm wheel on a quiet mountain terrace overlooking pine hills',
+        caption: 'Morning mountain terrace backbend',
+      },
+      {
+        src: '/images/teachers/ityka/ityka-deck-meditation.jpg',
+        alt: 'Ityka seated calmly in meditation posture on a timber deck beside coastal palms',
+        caption: 'Mindfulness & Pranayama on timber deck',
+      },
+      {
+        src: '/images/teachers/ityka/ityka-forest-deck-balance.jpg',
+        alt: 'Ityka practicing standing hand-to-big-toe balance on a woodland timber deck',
+        caption: 'Woodland deck balance & alignment',
+      },
+      {
+        src: '/images/teachers/ityka/ityka-headstand-lotus.jpg',
+        alt: 'Ityka practicing lotus headstand against clear blue Himalayan skies',
+        caption: 'Inversion & lotus steadiness',
+      },
+      {
+        src: '/images/teachers/ityka/ityka-studio-smile.jpg',
+        alt: 'Ityka smiling in seated leg-behind-head posture inside a quiet studio',
+        caption: 'Warm studio practice & mobility',
+      },
+      {
+        src: '/images/teachers/ityka/ityka-wheel-bw.jpg',
+        alt: 'Monochrome architectural study of Ityka in Chakrasana wheel pose below a slatted window',
+        caption: 'Quiet studio wheel study',
+      },
+    ],
+  },
 ];
 
 export const RETREAT_RESIDENCIES: RetreatResidency[] = [
@@ -1459,7 +1576,7 @@ export const YOGA_STYLES: YogaStyleOffer[] = [
     description:
       'Thoughtfully adapted teacher-led wellbeing practice shaped around individual physical comfort and pacing (non-medical wellness guidance).',
     fitsProgrammes: '1:1 personal wellbeing coaching',
-    recommendedMasterId: 'clara-lindqvist',
+    recommendedMasterId: 'ityka',
   },
 ];
 
