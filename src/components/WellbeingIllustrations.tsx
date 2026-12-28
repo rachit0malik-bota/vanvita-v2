@@ -8,13 +8,13 @@ interface SvgProps {
 }
 
 /**
- * Polished Kurzgesagt-inspired Tree Pose (Vrikshasana) geometric vector figure
- * with layered aura halo, grounded mat, and shoulder/hip/knee joint articulation nodes.
+ * Sculpted geometric Tree Pose (Vrikshasana) silhouette with smooth anatomical
+ * shoulder/hip curves, layered aura glow, and clean joint articulation rings.
  */
 export function SvgBalancePose({ className = 'w-11 h-11' }: SvgProps) {
   const uid = useId().replace(/:/g, '');
   const auraId = `balAura-${uid}`;
-  const bodyId = `balBody-${uid}`;
+  const gradId = `balGrad-${uid}`;
 
   return (
     <svg
@@ -25,61 +25,59 @@ export function SvgBalancePose({ className = 'w-11 h-11' }: SvgProps) {
       aria-hidden="true"
     >
       <defs>
-        <radialGradient id={auraId} cx="50%" cy="42%" r="50%">
-          <stop offset="0%" stopColor="#FF9EBA" stopOpacity="0.45" />
+        <radialGradient id={auraId} cx="50%" cy="44%" r="50%">
+          <stop offset="0%" stopColor="#FF9EBA" stopOpacity="0.42" />
           <stop offset="100%" stopColor="#752D43" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id={bodyId} x1="20" y1="10" x2="44" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#8E3B55" />
+        <linearGradient id={gradId} x1="20" y1="8" x2="44" y2="56" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#9C425E" />
           <stop offset="100%" stopColor="#5A1E31" />
         </linearGradient>
       </defs>
 
-      {/* Soft orbital halo & grounding mat */}
-      <circle cx="32" cy="27" r="22" fill={`url(#${auraId})`} />
-      <rect x="13" y="53" width="38" height="4.5" rx="2.25" fill="#752D43" fillOpacity="0.22" />
-      <rect x="18" y="53.75" width="28" height="3" rx="1.5" fill="#E8508A" />
+      <circle cx="32" cy="29" r="23" fill={`url(#${auraId})`} />
+      <ellipse cx="32" cy="55" rx="18" ry="2.5" fill="#752D43" fillOpacity="0.22" />
 
-      {/* Standing & bent legs with rounded joint geometry */}
+      {/* Graceful overhead prayer arms curving cleanly from shoulder girdle */}
       <path
-        d="M32 34V53.5"
-        stroke={`url(#${bodyId})`}
-        strokeWidth="4.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M32 34.5L43 40.5L32.5 44"
-        stroke="#752D43"
-        strokeWidth="4.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-
-      {/* Raised overhead arms reaching into calm arch */}
-      <path
-        d="M32 23.5L21.5 14.5L29 8.5M32 23.5L42.5 14.5L35 8.5"
+        d="M28.5 23.5C22.5 20 21 13.5 31 8.5C31.6 8.2 32.4 8.2 33 8.5C43 13.5 41.5 20 35.5 23.5"
         stroke="#8E3B55"
-        strokeWidth="3.6"
+        strokeWidth="3.1"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
 
-      {/* Torso capsule & head */}
-      <rect x="27.2" y="20" width="9.6" height="16.5" rx="4.8" fill={`url(#${bodyId})`} />
-      <circle cx="32" cy="13.5" r="4.6" fill="#51372E" />
-      <circle cx="32" cy="8.4" r="2" fill="#51372E" />
+      {/* Contoured standing leg & bent Tree leg */}
+      <path
+        d="M29 36C29 42 29.8 48.5 30.2 54.5C30.3 55.6 33.7 55.6 33.8 54.5C34.2 48.5 35 42 35 36"
+        fill={`url(#${gradId})`}
+      />
+      <path
+        d="M34 36.2C39.2 36.8 43.2 39 42.8 41.2C42.4 43.4 38 44.2 33.5 44.2"
+        stroke="#752D43"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
 
-      {/* Glowing joint articulation rings */}
-      <circle cx="32" cy="22.5" r="2.2" fill="#FAF6F3" stroke="#E8508A" strokeWidth="1.4" />
-      <circle cx="32" cy="34.5" r="2.2" fill="#FAF6F3" stroke="#E8508A" strokeWidth="1.4" />
-      <circle cx="43" cy="40.5" r="1.9" fill="#FAF6F3" stroke="#FF9EBA" strokeWidth="1.3" />
+      {/* Sculpted torso silhouette + head & low bun */}
+      <path
+        d="M27.2 22.8C27 20.5 29.2 19.5 32 19.5C34.8 19.5 37 20.5 36.8 22.8L35.4 36.2C35.2 37.8 28.8 37.8 28.6 36.2L27.2 22.8Z"
+        fill={`url(#${gradId})`}
+      />
+      <circle cx="32" cy="14.2" r="4.1" fill="#51372E" />
+      <circle cx="36.2" cy="13.5" r="1.7" fill="#51372E" />
+
+      {/* Joint articulation pins */}
+      <circle cx="32" cy="21.5" r="1.9" fill="#FAF6F3" stroke="#E8508A" strokeWidth="1.2" />
+      <circle cx="42.4" cy="40.8" r="1.9" fill="#FAF6F3" stroke="#E8508A" strokeWidth="1.2" />
     </svg>
   );
 }
 
 /**
- * Polished Kurzgesagt-inspired Seated Lotus (Padmasana) meditator
- * with concentric crown aura rings, spine breath line, and mudra hand nodes.
+ * Sculpted geometric Seated Lotus (Padmasana) meditator with soft halo rings,
+ * tapered draped shoulders, crossed lotus legs, and glowing alignment channel.
  */
 export function SvgLotusMeditation({ className = 'w-11 h-11' }: SvgProps) {
   const uid = useId().replace(/:/g, '');
@@ -95,67 +93,54 @@ export function SvgLotusMeditation({ className = 'w-11 h-11' }: SvgProps) {
       aria-hidden="true"
     >
       <defs>
-        <radialGradient id={haloId} cx="50%" cy="34%" r="48%">
-          <stop offset="0%" stopColor="#FF9EBA" stopOpacity="0.55" />
-          <stop offset="70%" stopColor="#E8508A" stopOpacity="0.12" />
+        <radialGradient id={haloId} cx="50%" cy="36%" r="50%">
+          <stop offset="0%" stopColor="#FF9EBA" stopOpacity="0.52" />
+          <stop offset="68%" stopColor="#E8508A" stopOpacity="0.12" />
           <stop offset="100%" stopColor="#752D43" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id={robeId} x1="20" y1="24" x2="44" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#8E3B55" />
+        <linearGradient id={robeId} x1="20" y1="22" x2="44" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#9C425E" />
           <stop offset="100%" stopColor="#5A1E31" />
         </linearGradient>
       </defs>
 
-      {/* Concentric atmospheric meditation rings */}
-      <circle cx="32" cy="24" r="21" fill={`url(#${haloId})`} />
-      <circle cx="32" cy="21" r="14" stroke="#FF9EBA" strokeOpacity="0.45" strokeWidth="1.2" strokeDasharray="3 3" />
+      <circle cx="32" cy="25" r="22" fill={`url(#${haloId})`} />
+      <circle cx="32" cy="20" r="13.5" stroke="#FF9EBA" strokeOpacity="0.45" strokeWidth="1.2" strokeDasharray="3 3" />
+      <ellipse cx="32" cy="52.5" rx="20" ry="3.2" fill="#752D43" fillOpacity="0.2" />
 
-      {/* Grounded cushion */}
-      <ellipse cx="32" cy="52" rx="20" ry="4" fill="#752D43" fillOpacity="0.2" />
-
-      {/* Crossed lotus legs capsule */}
+      {/* Crossed lotus knees silhouette */}
       <path
-        d="M14.5 47.5C18.5 41.5 25.5 40 32 40C38.5 40 45.5 41.5 49.5 47.5C46 51.5 39 52.5 32 52.5C25 52.5 18 51.5 14.5 47.5Z"
+        d="M13.5 47.2C16.2 42.2 24.2 40.5 32 40.5C39.8 40.5 47.8 42.2 50.5 47.2C47.8 51.2 40.2 52.4 32 52.4C23.8 52.4 16.2 51.2 13.5 47.2Z"
         fill="#5A1E31"
       />
       <path
-        d="M20 46.5C24.5 44.5 28.5 46 32 47.5C35.5 46 39.5 44.5 44 46.5"
+        d="M21 46.8C25.2 44.8 29 46.6 32 48C35 46.6 38.8 44.8 43 46.8"
         stroke="#FF9EBA"
-        strokeWidth="1.8"
+        strokeWidth="1.6"
         strokeLinecap="round"
       />
 
-      {/* Rounded shoulders & torso */}
+      {/* Draped upper torso & relaxed arms to knees */}
       <path
-        d="M21 41C21.5 30.5 25.5 25.5 32 25.5C38.5 25.5 42.5 30.5 43 41H21Z"
+        d="M26.5 25.5C28 24.5 36 24.5 37.5 25.5C41.5 28.5 44.2 35.5 45.5 43.2C45.8 44.5 42.5 45.5 41.2 44.2L38.2 36.2L37.4 42.2H26.6L25.8 36.2L22.8 44.2C21.5 45.5 18.2 44.5 18.5 43.2C19.8 35.5 22.5 28.5 26.5 25.5Z"
         fill={`url(#${robeId})`}
       />
 
-      {/* Arms resting gently toward knees */}
-      <path
-        d="M23.5 29.5L17.5 41.5L22 45.5M40.5 29.5L46.5 41.5L42 45.5"
-        stroke="#752D43"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      {/* Serene head + top bun */}
+      <circle cx="32" cy="18" r="4.8" fill="#51372E" />
+      <circle cx="32" cy="12.4" r="2" fill="#51372E" />
 
-      {/* Serene head + gentle crown accent */}
-      <circle cx="32" cy="18.5" r="5.2" fill="#51372E" />
-      <circle cx="32" cy="12.6" r="2.1" fill="#51372E" />
-
-      {/* Central alignment breath channel & wrist mudra nodes */}
-      <line x1="32" y1="27.5" x2="32" y2="39.5" stroke="#FF9EBA" strokeWidth="1.6" strokeLinecap="round" />
-      <circle cx="32" cy="32.5" r="2.3" fill="#FAF6F3" stroke="#E8508A" strokeWidth="1.4" />
-      <circle cx="22" cy="45.5" r="1.9" fill="#FAF6F3" stroke="#FF9EBA" strokeWidth="1.3" />
-      <circle cx="42" cy="45.5" r="1.9" fill="#FAF6F3" stroke="#FF9EBA" strokeWidth="1.3" />
+      {/* Central breath alignment highlight & knee mudra nodes */}
+      <path d="M32 27.5V39" stroke="#FF9EBA" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="2 2.5" />
+      <circle cx="32" cy="32.5" r="2" fill="#FAF6F3" stroke="#E8508A" strokeWidth="1.3" />
+      <circle cx="20.5" cy="44.2" r="1.8" fill="#FAF6F3" stroke="#FF9EBA" strokeWidth="1.2" />
+      <circle cx="43.5" cy="44.2" r="1.8" fill="#FAF6F3" stroke="#FF9EBA" strokeWidth="1.2" />
     </svg>
   );
 }
 
 /**
- * Polished Kurzgesagt-inspired Sun-to-Moon Circadian Rhythm emblem
- * showing Europe & USA live session timing arcs.
+ * Refined Sun-to-Moon Circadian Rhythm emblem showing Europe & USA live windows.
  */
 export function SvgCircadianSchedule({ className = 'w-11 h-11' }: SvgProps) {
   const uid = useId().replace(/:/g, '');
@@ -182,31 +167,25 @@ export function SvgCircadianSchedule({ className = 'w-11 h-11' }: SvgProps) {
         </linearGradient>
       </defs>
 
-      {/* Atmospheric horizon disk */}
       <circle cx="32" cy="32" r="24" fill="#752D43" fillOpacity="0.08" />
+      <circle cx="21.5" cy="23.5" r="10.5" fill="#FF9EBA" fillOpacity="0.26" />
+      <circle cx="21.5" cy="23.5" r="6.4" fill={`url(#${sunId})`} />
 
-      {/* Warm dawn sun with soft halo */}
-      <circle cx="22" cy="24" r="11" fill="#FF9EBA" fillOpacity="0.28" />
-      <circle cx="22" cy="24" r="6.8" fill={`url(#${sunId})`} />
-
-      {/* Dusk crescent moon */}
-      <circle cx="44" cy="27" r="7.5" fill="#3B2314" fillOpacity="0.1" />
       <path
-        d="M45 20.5C40.6 20.5 37 24.1 37 28.5C37 32.9 40.6 36.5 45 36.5C47.4 36.5 49.5 35.4 51 33.8C47.5 34.1 44.3 31.3 44.3 27.6C44.3 24.7 45.9 22.1 48.2 21.1C47.2 20.7 46.1 20.5 45 20.5Z"
+        d="M44.5 19.5C40.1 19.5 36.5 23.1 36.5 27.5C36.5 31.9 40.1 35.5 44.5 35.5C46.9 35.5 49 34.4 50.5 32.8C47 33.1 43.8 30.3 43.8 26.6C43.8 23.7 45.4 21.1 47.7 20.1C46.7 19.7 45.6 19.5 44.5 19.5Z"
         fill="#51372E"
       />
 
-      {/* Orbital time bridge & live zone beacons */}
       <path
-        d="M11 45C19 36 45 36 53 45"
+        d="M11 45.5C19 36 45 36 53 45.5"
         stroke={`url(#${arcId})`}
         strokeWidth="2.8"
         strokeLinecap="round"
       />
-      <line x1="10" y1="50" x2="54" y2="50" stroke="#752D43" strokeOpacity="0.28" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="3 4" />
-      <circle cx="17" cy="41.5" r="2.6" fill="#FAF6F3" stroke="#E8508A" strokeWidth="1.6" />
-      <circle cx="32" cy="38.2" r="2.9" fill="#FAF6F3" stroke="#752D43" strokeWidth="1.8" />
-      <circle cx="47" cy="41.5" r="2.6" fill="#FAF6F3" stroke="#3B2314" strokeWidth="1.6" />
+      <line x1="10" y1="50.5" x2="54" y2="50.5" stroke="#752D43" strokeOpacity="0.25" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="3 4" />
+      <circle cx="17" cy="41.5" r="2.5" fill="#FAF6F3" stroke="#E8508A" strokeWidth="1.5" />
+      <circle cx="32" cy="38.2" r="2.8" fill="#FAF6F3" stroke="#752D43" strokeWidth="1.6" />
+      <circle cx="47" cy="41.5" r="2.5" fill="#FAF6F3" stroke="#3B2314" strokeWidth="1.5" />
     </svg>
   );
 }
@@ -239,7 +218,6 @@ export function SvgBreathWave({ className = 'w-11 h-11' }: SvgProps) {
         </linearGradient>
       </defs>
 
-      {/* Filled respiratory wave */}
       <path
         d="M8 38C15 20 22 20 29 33C36 46 43 44 50 26C52 21 54.5 19 56 19V50H8V38Z"
         fill={`url(#${fillId})`}
@@ -247,20 +225,19 @@ export function SvgBreathWave({ className = 'w-11 h-11' }: SvgProps) {
       <path
         d="M8 38C15 20 22 20 29 33C36 46 43 44 50 26C52 21 54.5 19 56 19"
         stroke={`url(#${strokeId})`}
-        strokeWidth="3"
+        strokeWidth="2.9"
         strokeLinecap="round"
       />
       <path
         d="M8 46.5C16 37 24 38 31 44C38 50 46 49 56 38"
         stroke="#FF9EBA"
-        strokeWidth="2"
+        strokeWidth="1.9"
         strokeLinecap="round"
       />
 
-      {/* Inhale Peak & Exhale Valley Articulation Nodes */}
-      <circle cx="19" cy="24" r="3" fill="#FAF6F3" stroke="#E8508A" strokeWidth="1.8" />
-      <circle cx="40" cy="42.5" r="3" fill="#FAF6F3" stroke="#752D43" strokeWidth="1.8" />
-      <circle cx="54" cy="20" r="2.2" fill="#E8508A" />
+      <circle cx="19" cy="24" r="2.8" fill="#FAF6F3" stroke="#E8508A" strokeWidth="1.6" />
+      <circle cx="40" cy="42.5" r="2.8" fill="#FAF6F3" stroke="#752D43" strokeWidth="1.6" />
+      <circle cx="54" cy="20" r="2" fill="#E8508A" />
     </svg>
   );
 }
@@ -289,13 +266,12 @@ export function SvgLotusLeaves({ className = 'w-11 h-11' }: SvgProps) {
 
       <circle cx="32" cy="30" r="22" fill="#FF9EBA" fillOpacity="0.14" />
 
-      {/* Outer petals */}
       <path
         d="M32 43.5C22 39.5 14 33.5 11.5 22.5C20.5 23.5 27.5 29.5 32 43.5Z"
         fill="#FF9EBA"
         fillOpacity="0.72"
         stroke="#752D43"
-        strokeWidth="1.4"
+        strokeWidth="1.3"
         strokeLinejoin="round"
       />
       <path
@@ -303,34 +279,31 @@ export function SvgLotusLeaves({ className = 'w-11 h-11' }: SvgProps) {
         fill="#FF9EBA"
         fillOpacity="0.72"
         stroke="#752D43"
-        strokeWidth="1.4"
+        strokeWidth="1.3"
         strokeLinejoin="round"
       />
 
-      {/* Mid-layer petals */}
       <path
         d="M32 44C25 36 20.5 27.5 22.5 16.5C28 21.5 31 29.5 32 44Z"
         fill="#D48A9E"
-        fillOpacity="0.65"
+        fillOpacity="0.68"
       />
       <path
         d="M32 44C39 36 43.5 27.5 41.5 16.5C36 21.5 33 29.5 32 44Z"
         fill="#D48A9E"
-        fillOpacity="0.65"
+        fillOpacity="0.68"
       />
 
-      {/* Center hero petal + stamen beacon */}
       <path
         d="M32 12C37.5 21.5 39.5 31.5 32 44C24.5 31.5 26.5 21.5 32 12Z"
         fill={`url(#${centerId})`}
       />
       <circle cx="32" cy="27" r="2.2" fill="#FAF6F3" />
 
-      {/* Grounded horizon wave */}
       <path
         d="M15 49.5C22.5 46.8 41.5 46.8 49 49.5"
         stroke="#752D43"
-        strokeWidth="2.4"
+        strokeWidth="2.3"
         strokeLinecap="round"
       />
       <circle cx="32" cy="48" r="2" fill="#E8508A" />
@@ -400,19 +373,18 @@ export function BreathCadenceDiagram({ className = '' }: { className?: string })
           strokeLinecap="round"
         />
 
-        {/* Phase Articulation Nodes */}
         <circle cx="16" cy="60" r="4.5" fill="#2A170C" stroke="#FF9EBA" strokeWidth="2.2" />
         <circle cx="114" cy="18" r="4.5" fill="#FAF6F3" stroke="#FF9EBA" strokeWidth="2.2" />
         <circle cx="198" cy="18" r="4.5" fill="#FAF6F3" stroke="#E8508A" strokeWidth="2.2" />
         <circle cx="344" cy="60" r="4.5" fill="#FAF6F3" stroke="#6BB3A8" strokeWidth="2.2" />
 
-        {/* Subtle Breathing Pulse Beacon */}
         {!prefersReducedMotion && (
           <motion.circle
             cx="156"
             cy="18"
             r="6"
             fill="#FF9EBA"
+            style={{ originX: '156px', originY: '18px' }}
             animate={{ opacity: [0.65, 0.15, 0.65], scale: [0.85, 1.45, 0.85] }}
             transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
           />
@@ -477,7 +449,6 @@ export function TimeZoneBridgeDiagram({ className = '' }: { className?: string }
           strokeLinecap="round"
         />
 
-        {/* Beacon Rings */}
         <circle cx="34" cy="45" r="9" fill="#FF9EBA" fillOpacity="0.18" />
         <circle cx="34" cy="45" r="5" fill="#752D43" stroke="#FF9EBA" strokeWidth="2" />
 

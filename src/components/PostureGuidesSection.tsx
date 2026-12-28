@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useId, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   Eye,
@@ -20,6 +20,18 @@ export type PostureProblemId =
   | 'sleep-rest'
   | 'postpartum-care';
 
+interface JointHotspot {
+  num: string;
+  cx: number;
+  cy: number;
+  bx: number;
+  by: number;
+  align: 'start' | 'end';
+  accent: string;
+  title: string;
+  detail: string;
+}
+
 interface PostureGuideSpec {
   id: PostureProblemId;
   tabLabel: string;
@@ -28,17 +40,16 @@ interface PostureGuideSpec {
   sanskritName: string;
   durationCue: string;
   breathCue: string;
-  focusTag: string;
+  imageUrl: string;
+  imageAlt: string;
+  breathAnchor: { cx: number; cy: number; rx: number; ry: number; color: string };
+  motionStyle: 'spine-wave' | 'pelvic-float' | 'rib-breath';
   recommendedTeacherId: string;
   recommendedTeacherName: string;
   whyItHelps: string;
   steps: string[];
   adaptationNote: string;
-  callouts: Array<{
-    num: string;
-    title: string;
-    detail: string;
-  }>;
+  hotspots: JointHotspot[];
 }
 
 const POSTURE_GUIDES: PostureGuideSpec[] = [
@@ -50,7 +61,11 @@ const POSTURE_GUIDES: PostureGuideSpec[] = [
     sanskritName: 'Marjaryasana – Bitilasana',
     durationCue: '6–8 slow cycles · 3 min',
     breathCue: 'Inhale soften chest · Exhale round upper back',
-    focusTag: 'Cervical Spine & Shoulder Blades',
+    imageUrl: '/images/guides/guide-cat-cow.jpg',
+    imageAlt:
+      'Minimalist Kurzgesagt-style anatomical illustration showing Cat-Cow tabletop alignment with cervical spine, shoulder girdle, and thoracic spine highlights',
+    breathAnchor: { cx: 344, cy: 174, rx: 42, ry: 24, color: '#FF9EBA' },
+    motionStyle: 'spine-wave',
     recommendedTeacherId: 'ityka',
     recommendedTeacherName: 'Ityka',
     whyItHelps:
@@ -62,10 +77,40 @@ const POSTURE_GUIDES: PostureGuideSpec[] = [
     ],
     adaptationNote:
       'Sensitivity in wrists or knees? Place a folded blanket under both knees, or perform seated on a chair with hands resting on thighs.',
-    callouts: [
-      { num: '01', title: 'Cervical Neck', detail: 'Long & soft — never force the chin up' },
-      { num: '02', title: 'Shoulder Blades', detail: 'Press palms gently to widen upper back' },
-      { num: '03', title: 'Pelvis & Lumbar', detail: 'Initiate the wave softly from tailbone' },
+    hotspots: [
+      {
+        num: '01',
+        cx: 406,
+        cy: 126,
+        bx: 472,
+        by: 66,
+        align: 'start',
+        accent: '#FF9EBA',
+        title: 'Cervical Neck',
+        detail: 'Long & soft — never crunch the chin up',
+      },
+      {
+        num: '02',
+        cx: 394,
+        cy: 162,
+        bx: 470,
+        by: 196,
+        align: 'start',
+        accent: '#FF9EBA',
+        title: 'Shoulder Stack',
+        detail: 'Wrists directly under broad shoulders',
+      },
+      {
+        num: '03',
+        cx: 292,
+        cy: 176,
+        bx: 220,
+        by: 88,
+        align: 'end',
+        accent: '#9EE0D5',
+        title: 'Spine & Pelvis',
+        detail: 'Initiate wave gently from tailbone',
+      },
     ],
   },
   {
@@ -76,7 +121,11 @@ const POSTURE_GUIDES: PostureGuideSpec[] = [
     sanskritName: 'Setu Bandha Sarvangasana',
     durationCue: '5 slow lifts or 2-min supported hold',
     breathCue: 'Inhale float pelvis · Exhale lengthen down',
-    focusTag: 'Hip Flexors, Glutes & Lumbar Ease',
+    imageUrl: '/images/guides/guide-supported-bridge.jpg',
+    imageAlt:
+      'Minimalist Kurzgesagt-style illustration of Supported Bridge Pose with sage bolster block beneath the sacrum and glowing shoulder, pelvis, and knee alignment highlights',
+    breathAnchor: { cx: 272, cy: 218, rx: 40, ry: 26, color: '#9EE0D5' },
+    motionStyle: 'pelvic-float',
     recommendedTeacherId: 'ityka',
     recommendedTeacherName: 'Ityka',
     whyItHelps:
@@ -84,14 +133,44 @@ const POSTURE_GUIDES: PostureGuideSpec[] = [
     steps: [
       'Lie comfortably on your back with knees bent, feet hip-width apart, and ankles stacked directly beneath your knees.',
       'Inhale to ground evenly through both heels and shoulders, gently floating the hips upward without squeezing or clenching the lower back.',
-      'Optional restorative variation: slide a cushion or yoga block beneath the flat sacrum bone and rest effortlessly for 6–10 calm breaths.',
+      'Optional restorative variation: slide a bolster block beneath the flat sacrum bone and rest effortlessly for 6–10 calm breaths.',
     ],
     adaptationNote:
       'Keep head looking straight up throughout to protect the neck; never turn your head sideways while hips are lifted.',
-    callouts: [
-      { num: '01', title: 'Shoulder Anchor', detail: 'Upper back & neck stay calm on the mat' },
-      { num: '02', title: 'Pelvic Lift', detail: 'Float hips gently · optional sacrum block' },
-      { num: '03', title: 'Knee–Ankle 90°', detail: 'Shins vertical so knees stay pressure-free' },
+    hotspots: [
+      {
+        num: '01',
+        cx: 224,
+        cy: 248,
+        bx: 188,
+        by: 112,
+        align: 'end',
+        accent: '#FF9EBA',
+        title: 'Shoulder Anchor',
+        detail: 'Upper shoulders & neck rest flat on mat',
+      },
+      {
+        num: '02',
+        cx: 354,
+        cy: 206,
+        bx: 294,
+        by: 64,
+        align: 'end',
+        accent: '#9EE0D5',
+        title: 'Pelvis on Block',
+        detail: 'Flat sacrum rests evenly on bolster block',
+      },
+      {
+        num: '03',
+        cx: 468,
+        cy: 126,
+        bx: 492,
+        by: 68,
+        align: 'start',
+        accent: '#FF9EBA',
+        title: 'Knee–Ankle 90°',
+        detail: 'Shins vertical so knees stay pressure-free',
+      },
     ],
   },
   {
@@ -102,22 +181,56 @@ const POSTURE_GUIDES: PostureGuideSpec[] = [
     sanskritName: 'Viparita Karani',
     durationCue: '4–8 minutes · zero effort',
     breathCue: '4s nasal inhale · 6s slow exhale',
-    focusTag: 'Venous Ease & Vagal Nervous-System Reset',
+    imageUrl: '/images/guides/guide-legs-up-wall.jpg',
+    imageAlt:
+      'Minimalist Kurzgesagt-style illustration of Legs-Up-the-Wall pose with bolster support, calm breathing rings over the chest, and unlocked knee joint highlight',
+    breathAnchor: { cx: 296, cy: 250, rx: 32, ry: 22, color: '#6BB3A8' },
+    motionStyle: 'rib-breath',
     recommendedTeacherId: 'kenji-takahashi',
     recommendedTeacherName: 'Kenji Takahashi',
     whyItHelps:
       'Gentle passive inversion signals baroreceptors in the chest and neck to shift out of high-alert stress mode, letting heart rate and jaw tension settle naturally.',
     steps: [
-      'Sit sideways close to a clear wall, then swivel calmly onto your back so your heels rest up against the wall with a folded blanket under your pelvis.',
-      'Leave 10–15 cm of space between seat and wall so your knees keep a tiny, relaxed micro-bend without pulling behind the hamstrings.',
-      'Place one hand over your belly and one softly on the lower ribs; lengthen every exhale to 6 slow counts.',
+      'Sit sideways close to a clear wall, then swivel calmly onto your back so your heels rest up against the wall with a folded bolster supporting the pelvis.',
+      'Leave enough space so your knees keep a tiny, relaxed micro-bend without pulling behind the hamstrings.',
+      'Place one hand over your belly and one arm relaxed by your side; lengthen every exhale to 6 slow counts.',
     ],
     adaptationNote:
       'Too intense on tight hamstrings? Scoot slightly farther from the wall or rest lower legs over a sofa or chair seat instead.',
-    callouts: [
-      { num: '01', title: 'Unlocked Knees', detail: 'Tiny soft bend frees hamstring pull' },
-      { num: '02', title: 'Sacrum Bolster', detail: 'Low cushion tilts pelvis toward calm' },
-      { num: '03', title: 'Diaphragm Wave', detail: 'Belly rises on inhale · softens on exhale' },
+    hotspots: [
+      {
+        num: '01',
+        cx: 398,
+        cy: 156,
+        bx: 318,
+        by: 82,
+        align: 'end',
+        accent: '#FF9EBA',
+        title: 'Unlocked Knees',
+        detail: 'Tiny micro-bend keeps hamstrings soft',
+      },
+      {
+        num: '02',
+        cx: 394,
+        cy: 266,
+        bx: 500,
+        by: 220,
+        align: 'start',
+        accent: '#9EE0D5',
+        title: 'Sacrum Bolster',
+        detail: 'Cushion eases lower-back tension',
+      },
+      {
+        num: '03',
+        cx: 288,
+        cy: 254,
+        bx: 218,
+        by: 132,
+        align: 'end',
+        accent: '#9EE0D5',
+        title: 'Ribcage Breath',
+        detail: 'Slow 4s inhale · 6s calming exhale',
+      },
     ],
   },
   {
@@ -128,638 +241,119 @@ const POSTURE_GUIDES: PostureGuideSpec[] = [
     sanskritName: 'Salamba Balasana',
     durationCue: '3–5 minutes before bed',
     breathCue: 'Breathe softly into back ribs',
-    focusTag: 'Posterior Rib Expansion & Quiet Mind',
+    imageUrl: '/images/guides/guide-childs-pose.jpg',
+    imageAlt:
+      'Minimalist Kurzgesagt-style illustration of Bolster-Supported Childs Pose resting calmly over a sage bolster cushion with glowing back-rib and hip highlights',
+    breathAnchor: { cx: 300, cy: 162, rx: 40, ry: 18, color: '#FF9EBA' },
+    motionStyle: 'rib-breath',
     recommendedTeacherId: 'kenji-takahashi',
     recommendedTeacherName: 'Kenji Takahashi',
     whyItHelps:
       'Grounded pressure on the forehead quiets visual overstimulation after evening screens while widening the back ribcage to slow evening breathing rate.',
     steps: [
-      'Kneel comfortably with big toes touching and knees separated slightly wider than torso width; pull a thick bolster or stacked pillows lengthwise between thighs.',
-      'Hinge gently forward from the hip creases so torso, chest, and cheek or forehead rest completely supported by the bolster.',
-      'Close the eyes, soften your shoulders away from the ears, and feel the back of your ribs gently expand on each slow breath.',
+      'Kneel comfortably with big toes touching and knees separated slightly wider than torso width; pull a plush bolster lengthwise between thighs.',
+      'Hinge gently forward from the hip creases so chest, cheek, and relaxed arms rest completely supported by the bolster.',
+      'Close the eyes, soften your shoulders away from the ears, and feel the back of your ribs expand gently on each slow breath.',
     ],
     adaptationNote:
       'Tight ankles or knees? Tuck a rolled towel behind knees or place a blanket beneath ankles and hips.',
-    callouts: [
-      { num: '01', title: 'Forehead Rest', detail: 'Supported brow quiets mental chatter' },
-      { num: '02', title: 'Back Ribs Widen', detail: '3D breath expands into upper back' },
-      { num: '03', title: 'Hip Crease Soft', detail: 'Weight settles calmly toward heels' },
+    hotspots: [
+      {
+        num: '01',
+        cx: 422,
+        cy: 204,
+        bx: 470,
+        by: 112,
+        align: 'start',
+        accent: '#FF9EBA',
+        title: 'Brow & Jaw Soft',
+        detail: 'Supported head quiets visual fatigue',
+      },
+      {
+        num: '02',
+        cx: 298,
+        cy: 158,
+        bx: 254,
+        by: 70,
+        align: 'end',
+        accent: '#9EE0D5',
+        title: 'Back Ribs Widen',
+        detail: '3D breath expands softly upward',
+      },
+      {
+        num: '03',
+        cx: 222,
+        cy: 218,
+        bx: 162,
+        by: 132,
+        align: 'end',
+        accent: '#FF9EBA',
+        title: 'Hip Crease Soft',
+        detail: 'Hips settle back toward heels',
+      },
     ],
   },
   {
     id: 'postpartum-care',
-    tabLabel: 'Postpartum',
-    problemTitle: 'Postpartum & Pelvic Gentleness (HerWAY)',
-    postureName: 'Reclined Supported Cobbler',
+    tabLabel: 'HerWAY Care',
+    problemTitle: 'Prenatal & Postpartum Rest (HerWAY)',
+    postureName: 'Supported Inclined Cobbler Rest',
     sanskritName: 'Supta Baddha Konasana',
     durationCue: '5–10 min unhurried rest',
     breathCue: '360° rib & pelvic-floor release',
-    focusTag: 'Post-Birth Breathing & Chest Comfort',
+    imageUrl: '/images/guides/guide-herway-reclined.jpg',
+    imageAlt:
+      'Minimalist Kurzgesagt-style illustration of inclined bolster-supported cobbler posture with outer thigh support blocks and soft breathing glow',
+    breathAnchor: { cx: 318, cy: 192, rx: 32, ry: 22, color: '#9EE0D5' },
+    motionStyle: 'rib-breath',
     recommendedTeacherId: 'clara-lindqvist',
     recommendedTeacherName: 'Clara Lindqvist',
     whyItHelps:
-      'Counters feeding and carrying round-shouldered fatigue with an elevated open heart, zero abdominal strain, and gentle prop-supported hip relaxation.',
+      'Counters feeding and carrying round-shouldered fatigue with an elevated open chest, zero abdominal strain, and gentle block-supported hip relaxation.',
     steps: [
-      'Angle a bolster behind your back using two folded blankets or cushions so your chest sits comfortably higher than your hips (no flat straining).',
-      'Bring the soles of the feet loosely together and slide cushions or blocks right beneath each outer thigh so inner hips do zero work holding the legs.',
-      'Let arms rest wide at your sides, palms up; feel gentle 360° breath expansion around the lower ribs.',
+      'Angle a bolster behind your back using folded blankets so your chest rests comfortably higher than your hips (no flat lying strain).',
+      'Let knees open gently wide while sliding supportive blocks or cushions right beneath each outer thigh so inner hips do zero work.',
+      'Rest arms wide with palms facing up; feel calm 360° ribcage expansion without forcing the belly.',
     ],
     adaptationNote:
-      'Always practice as gentle supportive wellbeing alongside your healthcare provider; keep feet slightly further forward for lower-back comfort.',
-    callouts: [
-      { num: '01', title: 'Angled Bolster', detail: 'Elevates heart & softens feeding posture' },
-      { num: '02', title: '360° Breath', detail: 'Soft lateral rib motion, zero belly strain' },
-      { num: '03', title: 'Supported Knees', detail: 'Props catch outer thighs completely' },
+      'Always practice as gentle supportive wellbeing alongside your healthcare provider; keep feet slightly further forward for lower-back ease.',
+    hotspots: [
+      {
+        num: '01',
+        cx: 238,
+        cy: 176,
+        bx: 172,
+        by: 70,
+        align: 'end',
+        accent: '#9EE0D5',
+        title: 'Angled Bolster',
+        detail: 'Elevates heart & softens shoulders',
+      },
+      {
+        num: '02',
+        cx: 328,
+        cy: 190,
+        bx: 374,
+        by: 72,
+        align: 'start',
+        accent: '#FF9EBA',
+        title: '360° Rib Breath',
+        detail: 'Soft diaphragm motion, zero strain',
+      },
+      {
+        num: '03',
+        cx: 392,
+        cy: 226,
+        bx: 472,
+        by: 148,
+        align: 'start',
+        accent: '#9EE0D5',
+        title: 'Knee Blocks',
+        detail: 'Blocks catch thighs completely',
+      },
     ],
   },
 ];
-
-/** Reusable Kurzgesagt-style glowing joint ring with optional step badge */
-function JointRing({
-  cx,
-  cy,
-  num,
-  showLabel,
-  animated = true,
-  accent = '#FF9EBA',
-}: {
-  cx: number;
-  cy: number;
-  num?: string;
-  showLabel?: boolean;
-  animated?: boolean;
-  accent?: string;
-}) {
-  return (
-    <g>
-      <circle cx={cx} cy={cy} r={animated ? 12 : 10} fill={accent} fillOpacity="0.22">
-        {animated && (
-          <animate attributeName="r" values="9;14;9" dur="3.4s" repeatCount="indefinite" />
-        )}
-      </circle>
-      <circle cx={cx} cy={cy} r="5.5" fill="#FAF6F3" stroke={accent} strokeWidth="2.4" />
-      <circle cx={cx} cy={cy} r="2.1" fill="#752D43" />
-      {num && showLabel && (
-        <g transform={`translate(${cx + 9}, ${cy - 17})`}>
-          <circle cx="9" cy="9" r="9.5" fill="#752D43" stroke="#FF9EBA" strokeWidth="1.5" />
-          <text
-            x="9"
-            y="12.5"
-            textAnchor="middle"
-            fill="#FAF6F3"
-            fontSize="9"
-            fontWeight="700"
-            fontFamily="sans-serif"
-          >
-            {num}
-          </text>
-        </g>
-      )}
-    </g>
-  );
-}
-
-/** Clean Kurzgesagt leader callout badge inside the SVG stage */
-function CalloutPill({
-  x1,
-  y1,
-  bx,
-  by,
-  num,
-  title,
-  align = 'start',
-}: {
-  x1: number;
-  y1: number;
-  bx: number;
-  by: number;
-  num: string;
-  title: string;
-  align?: 'start' | 'end';
-}) {
-  const pillWidth = Math.max(106, title.length * 6.5 + 34);
-  const rectX = align === 'start' ? bx : bx - pillWidth;
-
-  return (
-    <g>
-      <line
-        x1={x1}
-        y1={y1}
-        x2={bx}
-        y2={by}
-        stroke="#FF9EBA"
-        strokeOpacity="0.65"
-        strokeWidth="1.4"
-        strokeDasharray="3 3"
-      />
-      <rect
-        x={rectX}
-        y={by - 14}
-        width={pillWidth}
-        height="24"
-        rx="12"
-        fill="#2A170C"
-        fillOpacity="0.92"
-        stroke="rgba(255,158,186,0.45)"
-        strokeWidth="1.2"
-      />
-      <circle
-        cx={rectX + 13}
-        cy={by - 2}
-        r="7.5"
-        fill="#752D43"
-      />
-      <text
-        x={rectX + 13}
-        y={by + 1.2}
-        textAnchor="middle"
-        fill="#FAF6F3"
-        fontSize="8.5"
-        fontWeight="700"
-        fontFamily="sans-serif"
-      >
-        {num}
-      </text>
-      <text
-        x={rectX + 26}
-        y={by + 1.5}
-        fill="#FAF6F3"
-        fontSize="10.5"
-        fontWeight="600"
-        fontFamily="sans-serif"
-      >
-        {title}
-      </text>
-    </g>
-  );
-}
-
-/** Interactive Kurzgesagt-style Animated SVG Figure Renderer per Problem */
-function KurzgesagtPostureScene({
-  guideId,
-  playing,
-  showLabels,
-}: {
-  guideId: PostureProblemId;
-  playing: boolean;
-  showLabels: boolean;
-}) {
-  const uid = useId().replace(/:/g, '');
-  const bgId = `kzBg-${uid}`;
-  const auraId = `kzAura-${uid}`;
-  const matId = `kzMat-${uid}`;
-  const bodyId = `kzBody-${uid}`;
-  const activeAnim = playing;
-
-  return (
-    <svg
-      viewBox="0 0 560 310"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="w-full h-auto block select-none"
-      role="img"
-      aria-label={`Animated posture guide illustration for ${guideId}`}
-    >
-      <defs>
-        <radialGradient id={bgId} cx="50%" cy="46%" r="65%">
-          <stop offset="0%" stopColor="#462519" />
-          <stop offset="100%" stopColor="#231209" />
-        </radialGradient>
-        <radialGradient id={auraId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#E8508A" stopOpacity="0.28" />
-          <stop offset="70%" stopColor="#752D43" stopOpacity="0.08" />
-          <stop offset="100%" stopColor="#2A170C" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={matId} x1="90" y1="260" x2="470" y2="260" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#5A1E31" />
-          <stop offset="50%" stopColor="#752D43" />
-          <stop offset="100%" stopColor="#5A1E31" />
-        </linearGradient>
-        <linearGradient id={bodyId} x1="160" y1="100" x2="400" y2="250" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FF9EBA" />
-          <stop offset="100%" stopColor="#DC7188" />
-        </linearGradient>
-      </defs>
-
-      {/* Atmospheric backdrop & cosmic geometric rings */}
-      <rect width="560" height="310" rx="24" fill={`url(#${bgId})`} />
-      <circle cx="280" cy="155" r="138" fill={`url(#${auraId})`} />
-      <circle
-        cx="280"
-        cy="155"
-        r="116"
-        stroke="rgba(255,158,186,0.14)"
-        strokeWidth="1.2"
-        strokeDasharray="4 6"
-      />
-      <circle cx="280" cy="155" r="82" stroke="rgba(107,179,168,0.16)" strokeWidth="1" />
-
-      {/* Grounded horizon floor + yoga mat */}
-      <line x1="44" y1="268" x2="516" y2="268" stroke="rgba(255,255,255,0.12)" strokeWidth="1.2" />
-      <rect x="92" y="258" width="376" height="10" rx="5" fill={`url(#${matId})`} />
-      <rect x="116" y="258" width="328" height="3" rx="1.5" fill="#FF9EBA" fillOpacity="0.45" />
-
-      {/* 1. NECK & DESK: CAT-COW SPINAL MOBILISATION */}
-      {guideId === 'neck-desk' && (
-        <g>
-          {/* Stationary lower leg shins + knee & hand base */}
-          <path
-            d="M172 256H226L218 202"
-            stroke="#8E3B55"
-            strokeWidth="14"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {/* Arms supporting under shoulders */}
-          <path
-            d="M342 152L346 254"
-            stroke="#E8508A"
-            strokeWidth="13"
-            strokeLinecap="round"
-          />
-          <rect x="336" y="248" width="24" height="9" rx="4.5" fill="#FF9EBA" />
-
-          {/* Animated Spinal Ribcage Curve (Cow <-> Cat cycle) */}
-          <motion.g
-            animate={
-              activeAnim
-                ? { y: [0, -16, 0], rotate: [0, -1.5, 0] }
-                : { y: 0, rotate: 0 }
-            }
-            transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ originX: '280px', originY: '165px' }}
-          >
-            {/* Torso curved capsule */}
-            <path
-              d="M214 176C245 196 312 190 344 150"
-              stroke={`url(#${bodyId})`}
-              strokeWidth="28"
-              strokeLinecap="round"
-            >
-              {activeAnim && (
-                <animate
-                  attributeName="d"
-                  values="M214 176C245 196 312 190 344 150;M214 164C248 118 312 118 344 148;M214 176C245 196 312 190 344 150"
-                  dur="5.5s"
-                  repeatCount="indefinite"
-                />
-              )}
-            </path>
-
-            {/* Spine glow guideline */}
-            <path
-              d="M216 174C246 190 310 184 342 148"
-              stroke="#FAF6F3"
-              strokeOpacity="0.55"
-              strokeWidth="2.5"
-              strokeDasharray="4 4"
-              strokeLinecap="round"
-            >
-              {activeAnim && (
-                <animate
-                  attributeName="d"
-                  values="M216 174C246 190 310 184 342 148;M216 162C248 122 310 122 342 146;M216 174C246 190 310 184 342 148"
-                  dur="5.5s"
-                  repeatCount="indefinite"
-                />
-              )}
-            </path>
-
-            {/* Neck & serene head nodding calmly with breath */}
-            <motion.g
-              animate={activeAnim ? { y: [-2, 18, -2], rotate: [-4, 14, -4] } : { y: 0, rotate: 0 }}
-              transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-              style={{ originX: '344px', originY: '148px' }}
-            >
-              <path d="M344 148L372 132" stroke="#FF9EBA" strokeWidth="11" strokeLinecap="round" />
-              <circle cx="386" cy="126" r="18" fill="#FAF6F3" />
-              <circle cx="380" cy="113" r="8" fill="#51372E" />
-              <path
-                d="M368 126C368 116 376 108 386 108C393 108 399 112 402 118C392 120 383 118 377 128Z"
-                fill="#51372E"
-              />
-              <circle cx="395" cy="127" r="2" fill="#3B2314" />
-            </motion.g>
-          </motion.g>
-
-          {/* Articulation Joint Rings */}
-          <JointRing cx={344} cy={150} num="2" showLabel={showLabels} animated={activeAnim} />
-          <JointRing cx={370} cy={134} num="1" showLabel={showLabels} animated={activeAnim} />
-          <JointRing cx={216} cy={176} num="3" showLabel={showLabels} animated={activeAnim} />
-          <JointRing cx={218} cy={248} animated={false} accent="#6BB3A8" />
-          <JointRing cx={346} cy={250} animated={false} accent="#6BB3A8" />
-
-          {showLabels && (
-            <>
-              <CalloutPill x1={370} y1={134} bx={412} by={74} num="01" title="Cervical Neck" align="start" />
-              <CalloutPill x1={344} y1={150} bx={398} by={186} num="02" title="Shoulder Blades" align="start" />
-              <CalloutPill x1={216} y1={176} bx={172} by={114} num="03" title="Pelvis & Lumbar" align="end" />
-            </>
-          )}
-        </g>
-      )}
-
-      {/* 2. LOWER BACK: SUPPORTED BRIDGE LIFT */}
-      {guideId === 'lower-back' && (
-        <g>
-          {/* Optional sage bolster block beneath sacrum */}
-          <rect
-            x="244"
-            y="236"
-            width="42"
-            height="22"
-            rx="6"
-            fill="#6BB3A8"
-            fillOpacity="0.32"
-            stroke="#6BB3A8"
-            strokeWidth="1.6"
-            strokeDasharray="3 3"
-          />
-
-          {/* Grounded upper shoulders, arms & head resting peacefully */}
-          <circle cx="152" cy="240" r="17" fill="#FAF6F3" />
-          <circle cx="138" cy="239" r="7.5" fill="#51372E" />
-          <path d="M137 227C146 222 158 224 164 232C156 234 146 238 140 247Z" fill="#51372E" />
-
-          {/* Feet & vertical shins anchored cleanly at 90 degrees */}
-          <path
-            d="M366 154L394 250"
-            stroke="#8E3B55"
-            strokeWidth="15"
-            strokeLinecap="round"
-          />
-          <rect x="386" y="246" width="28" height="11" rx="5.5" fill="#FF9EBA" />
-
-          {/* Grounded arms on mat */}
-          <path d="M196 250H330" stroke="#752D43" strokeWidth="10" strokeLinecap="round" />
-
-          {/* Animated Pelvic Bridge Lift */}
-          <motion.g
-            animate={activeAnim ? { y: [14, -14, 14] } : { y: 0 }}
-            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            {/* Torso angled upward from grounded shoulders (190,244) to lifted pelvis */}
-            <path
-              d="M190 242L276 190L366 154"
-              stroke={`url(#${bodyId})`}
-              strokeWidth="26"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M194 240L276 190L362 156"
-              stroke="#FAF6F3"
-              strokeOpacity="0.5"
-              strokeWidth="2.4"
-              strokeDasharray="4 4"
-              strokeLinecap="round"
-            />
-            <JointRing cx={276} cy={190} num="2" showLabel={showLabels} animated={activeAnim} />
-          </motion.g>
-
-          <JointRing cx={192} cy={244} num="1" showLabel={showLabels} animated={activeAnim} />
-          <JointRing cx={366} cy={154} num="3" showLabel={showLabels} animated={activeAnim} accent="#6BB3A8" />
-          <JointRing cx={394} cy={248} animated={false} accent="#6BB3A8" />
-
-          {showLabels && (
-            <>
-              <CalloutPill x1={192} y1={244} bx={172} by={138} num="01" title="Shoulder Anchor" align="end" />
-              <CalloutPill x1={276} y1={186} bx={216} by={84} num="02" title="Pelvic Lift" align="end" />
-              <CalloutPill x1={366} y1={154} bx={406} by={108} num="03" title="Knee–Ankle 90°" align="start" />
-            </>
-          )}
-        </g>
-      )}
-
-      {/* 3. STRESS & ANXIETY: LEGS-UP-THE-WALL (VIPARITA KARANI) */}
-      {guideId === 'stress-anxiety' && (
-        <g>
-          {/* Quiet Vertical Wall Architectural Panel */}
-          <rect x="372" y="42" width="16" height="226" rx="6" fill="rgba(255,255,255,0.12)" />
-          <line x1="372" y1="44" x2="372" y2="266" stroke="#FF9EBA" strokeOpacity="0.4" strokeWidth="1.8" />
-
-          {/* Calm Teal Bolster Cushion beneath Sacrum */}
-          <rect
-            x="292"
-            y="234"
-            width="64"
-            height="24"
-            rx="12"
-            fill="#6BB3A8"
-            fillOpacity="0.42"
-            stroke="#9EE0D5"
-            strokeWidth="1.6"
-          />
-
-          {/* Horizontal Torso & Rested Head */}
-          <circle cx="164" cy="239" r="17" fill="#FAF6F3" />
-          <circle cx="149" cy="240" r="7.5" fill="#51372E" />
-          <path d="M148 226C158 221 170 223 176 232C167 234 157 238 151 247Z" fill="#51372E" />
-
-          <path
-            d="M192 240C234 240 286 230 332 224"
-            stroke={`url(#${bodyId})`}
-            strokeWidth="26"
-            strokeLinecap="round"
-          />
-
-          {/* Animated Diaphragmatic Calm Wave Ring over Torso */}
-          <motion.ellipse
-            cx="248"
-            cy="228"
-            rx="28"
-            ry="14"
-            fill="#6BB3A8"
-            style={{ originX: '248px', originY: '228px' }}
-            animate={
-              activeAnim
-                ? { scale: [0.88, 1.28, 0.88], opacity: [0.16, 0.36, 0.16] }
-                : { scale: 1, opacity: 0.2 }
-            }
-            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-          />
-
-          {/* Subtle Upward Resting Legs against Wall with Soft Knee Micro-Bend */}
-          <motion.g
-            animate={activeAnim ? { rotate: [0, -1.2, 0] } : { rotate: 0 }}
-            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ originX: '334px', originY: '222px' }}
-          >
-            <path
-              d="M334 222L348 148L362 78"
-              stroke="#E8508A"
-              strokeWidth="16"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <rect x="348" y="68" width="24" height="11" rx="5.5" fill="#FF9EBA" />
-          </motion.g>
-
-          {/* Articulated Joints */}
-          <JointRing cx={348} cy={148} num="1" showLabel={showLabels} animated={activeAnim} accent="#6BB3A8" />
-          <JointRing cx={332} cy={224} num="2" showLabel={showLabels} animated={activeAnim} />
-          <JointRing cx={248} cy={234} num="3" showLabel={showLabels} animated={activeAnim} accent="#9EE0D5" />
-
-          {showLabels && (
-            <>
-              <CalloutPill x1={348} y1={148} bx={296} by={84} num="01" title="Unlocked Knees" align="end" />
-              <CalloutPill x1={332} y1={224} bx={402} by={192} num="02" title="Sacrum Bolster" align="start" />
-              <CalloutPill x1={248} y1={234} bx={208} by={138} num="03" title="Diaphragm Wave" align="end" />
-            </>
-          )}
-        </g>
-      )}
-
-      {/* 4. BROKEN SLEEP: SUPPORTED CHILD'S POSE (SALAMBA BALASANA) */}
-      {guideId === 'sleep-rest' && (
-        <g>
-          {/* Long Teal Bolster beneath Chest & Forehead */}
-          <rect
-            x="236"
-            y="222"
-            width="138"
-            height="34"
-            rx="17"
-            fill="#6BB3A8"
-            fillOpacity="0.42"
-            stroke="#9EE0D5"
-            strokeWidth="1.6"
-          />
-
-          {/* Folded Thighs & Shins tucked softly toward heels */}
-          <path
-            d="M170 250H236L194 202"
-            stroke="#8E3B55"
-            strokeWidth="18"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          {/* Gentle Back Ribs Breathing Expansion */}
-          <motion.g
-            animate={activeAnim ? { scaleY: [1, 1.07, 1], y: [0, -3, 0] } : { scaleY: 1, y: 0 }}
-            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ originX: '250px', originY: '215px' }}
-          >
-            <path
-              d="M196 204C228 174 282 176 322 198"
-              stroke={`url(#${bodyId})`}
-              strokeWidth="28"
-              strokeLinecap="round"
-            />
-            <path
-              d="M210 198C240 176 280 178 312 196"
-              stroke="#FAF6F3"
-              strokeOpacity="0.55"
-              strokeWidth="2.4"
-              strokeDasharray="4 4"
-              strokeLinecap="round"
-            />
-            <JointRing cx={260} cy={184} num="2" showLabel={showLabels} animated={activeAnim} accent="#9EE0D5" />
-          </motion.g>
-
-          {/* Soft Forehead & Relaxed Wrapped Arms over Bolster */}
-          <circle cx="348" cy="208" r="16" fill="#FAF6F3" />
-          <path d="M332 206C334 196 344 190 355 193C362 196 364 203 364 210C352 208 342 206 332 206Z" fill="#51372E" />
-          <path
-            d="M316 204L378 228H402"
-            stroke="#E8508A"
-            strokeWidth="10"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          <JointRing cx={354} cy={218} num="1" showLabel={showLabels} animated={activeAnim} />
-          <JointRing cx={196} cy={204} num="3" showLabel={showLabels} animated={activeAnim} />
-
-          {showLabels && (
-            <>
-              <CalloutPill x1={354} y1={218} bx={396} by={144} num="01" title="Forehead Rest" align="start" />
-              <CalloutPill x1={260} y1={184} bx={256} by={98} num="02" title="Back Ribs Widen" align="end" />
-              <CalloutPill x1={196} y1={204} bx={166} by={150} num="03" title="Hip Crease Soft" align="end" />
-            </>
-          )}
-        </g>
-      )}
-
-      {/* 5. POSTPARTUM (HERWAY): RECLINED SUPPORTED COBBLER */}
-      {guideId === 'postpartum-care' && (
-        <g>
-          {/* Supportive Angled Bolster Ramp */}
-          <path
-            d="M150 256L266 196L282 222L222 256H150Z"
-            fill="#6BB3A8"
-            fillOpacity="0.4"
-            stroke="#9EE0D5"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-          {/* Knee Support Cushion Block */}
-          <rect
-            x="336"
-            y="228"
-            width="46"
-            height="28"
-            rx="8"
-            fill="#6BB3A8"
-            fillOpacity="0.45"
-            stroke="#9EE0D5"
-            strokeWidth="1.6"
-          />
-
-          {/* Reclined Head & Open Chest over Angled Bolster */}
-          <circle cx="174" cy="176" r="17" fill="#FAF6F3" />
-          <circle cx="158" cy="174" r="7.5" fill="#51372E" />
-          <path d="M159 162C169 157 181 160 187 169C177 171 167 175 161 183Z" fill="#51372E" />
-
-          <path
-            d="M196 190C226 206 254 224 294 238"
-            stroke={`url(#${bodyId})`}
-            strokeWidth="27"
-            strokeLinecap="round"
-          />
-
-          {/* Animated 360 Diaphragm Breath Ring */}
-          <motion.circle
-            cx="238"
-            cy="212"
-            r="20"
-            fill="#FF9EBA"
-            style={{ originX: '238px', originY: '212px' }}
-            animate={
-              activeAnim
-                ? { scale: [0.82, 1.25, 0.82], opacity: [0.16, 0.34, 0.16] }
-                : { scale: 1, opacity: 0.2 }
-            }
-            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-          />
-
-          {/* Relaxed Supported Legs into Diamond/Cobbler Shape */}
-          <path
-            d="M294 240L358 222L404 248"
-            stroke="#E8508A"
-            strokeWidth="16"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <rect x="398" y="242" width="22" height="12" rx="6" fill="#FF9EBA" />
-
-          <JointRing cx={210} cy={196} num="1" showLabel={showLabels} animated={activeAnim} />
-          <JointRing cx={246} cy={216} num="2" showLabel={showLabels} animated={activeAnim} accent="#9EE0D5" />
-          <JointRing cx={358} cy={222} num="3" showLabel={showLabels} animated={activeAnim} accent="#6BB3A8" />
-
-          {showLabels && (
-            <>
-              <CalloutPill x1={210} y1={196} bx={188} by={108} num="01" title="Angled Bolster" align="end" />
-              <CalloutPill x1={246} y1={216} bx={316} by={104} num="02" title="360° Breath" align="start" />
-              <CalloutPill x1={358} y1={222} bx={406} by={164} num="03" title="Supported Knees" align="start" />
-            </>
-          )}
-        </g>
-      )}
-    </svg>
-  );
-}
 
 interface PostureGuidesSectionProps {
   onBookWithMaster: (masterId: string, contextTitle: string) => void;
@@ -772,15 +366,20 @@ export function PostureGuidesSection({
 }: PostureGuidesSectionProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [selectedId, setSelectedId] = useState<PostureProblemId>('neck-desk');
+  const [activeJointNum, setActiveJointNum] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(!prefersReducedMotion);
   const [showLabels, setShowLabels] = useState(true);
   const [guideOpen, setGuideOpen] = useState(false);
 
   const activeGuide =
     POSTURE_GUIDES.find((g) => g.id === selectedId) || POSTURE_GUIDES[0];
+  const animActive = isPlaying && !prefersReducedMotion;
 
   return (
-    <SectionEntrance id="posture-guides" className="relative py-12 sm:py-16 lg:py-20 bg-[#F2EAE5] overflow-hidden">
+    <SectionEntrance
+      id="posture-guides"
+      className="relative py-12 sm:py-16 lg:py-20 bg-[#F2EAE5] overflow-hidden"
+    >
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <RevealOnScroll>
           <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-9">
@@ -813,6 +412,7 @@ export function PostureGuidesSection({
                 aria-selected={isSelected}
                 onClick={() => {
                   setSelectedId(guide.id);
+                  setActiveJointNum(null);
                 }}
                 className={`px-3.5 sm:px-4 py-2 rounded-full text-[12.5px] sm:text-[13px] font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                   isSelected
@@ -826,9 +426,8 @@ export function PostureGuidesSection({
           })}
         </div>
 
-        {/* Visual Stage + Collapsible Free Guide */}
+        {/* Interactive Visual Stage + Collapsible Free Guide */}
         <div className="bg-white rounded-[2rem] border border-[#D8CEC4] soft-card-shadow overflow-hidden">
-          {/* Interactive Animated Kurzgesagt Canvas */}
           <div className="relative bg-[#231209] p-3 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
               <div>
@@ -881,32 +480,181 @@ export function PostureGuidesSection({
               </div>
             </div>
 
-            <KurzgesagtPostureScene
-              guideId={activeGuide.id}
-              playing={isPlaying && !prefersReducedMotion}
-              showLabels={showLabels}
-            />
+            {/* 16:9 Animated Kurzgesagt Illustration + Live SVG Joint Overlay */}
+            <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden bg-[#231209]">
+              <motion.div
+                className="w-full h-full"
+                animate={
+                  animActive
+                    ? activeGuide.motionStyle === 'pelvic-float'
+                      ? { y: [0, -3, 0], scale: [1, 1.012, 1] }
+                      : { scale: [1, 1.014, 1] }
+                    : { y: 0, scale: 1 }
+                }
+                transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <img
+                  src={activeGuide.imageUrl}
+                  alt={activeGuide.imageAlt}
+                  className="w-full h-full object-cover object-center select-none"
+                />
+              </motion.div>
 
-            {/* Quick 3-Joint Visual Legend */}
+              {/* Animated Joint Rings, Soft Radial Breath Glow & Leader Labels Overlay */}
+              <svg
+                viewBox="0 0 640 360"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="absolute inset-0 w-full h-full pointer-events-none"
+                aria-hidden="true"
+              >
+                <defs>
+                  <radialGradient id="postureBreathGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor={activeGuide.breathAnchor.color} stopOpacity="0.45" />
+                    <stop offset="65%" stopColor={activeGuide.breathAnchor.color} stopOpacity="0.12" />
+                    <stop offset="100%" stopColor={activeGuide.breathAnchor.color} stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+
+                {/* Rhythmic Soft Radial Breath Aura over Ribcage */}
+                <motion.ellipse
+                  cx={activeGuide.breathAnchor.cx}
+                  cy={activeGuide.breathAnchor.cy}
+                  rx={activeGuide.breathAnchor.rx}
+                  ry={activeGuide.breathAnchor.ry}
+                  fill="url(#postureBreathGlow)"
+                  style={{
+                    originX: `${activeGuide.breathAnchor.cx}px`,
+                    originY: `${activeGuide.breathAnchor.cy}px`,
+                  }}
+                  animate={
+                    animActive
+                      ? { scale: [0.85, 1.32, 0.85], opacity: [0.25, 0.85, 0.25] }
+                      : { scale: 1, opacity: 0.35 }
+                  }
+                  transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut' }}
+                />
+
+                {/* Precise Articulation Rings & Leader Lines */}
+                {activeGuide.hotspots.map((spot) => {
+                  const isFocused = activeJointNum === spot.num;
+                  const pillW = Math.max(114, spot.title.length * 6.8 + 38);
+                  const rectX = spot.align === 'start' ? spot.bx : spot.bx - pillW;
+
+                  return (
+                    <g key={spot.num}>
+                      {/* Pulsing Joint Halo */}
+                      <motion.circle
+                        cx={spot.cx}
+                        cy={spot.cy}
+                        r={isFocused ? 18 : 13}
+                        fill={spot.accent}
+                        style={{ originX: `${spot.cx}px`, originY: `${spot.cy}px` }}
+                        animate={
+                          animActive
+                            ? {
+                                scale: isFocused ? [1, 1.35, 1] : [0.85, 1.25, 0.85],
+                                opacity: isFocused ? [0.28, 0.55, 0.28] : [0.16, 0.36, 0.16],
+                              }
+                            : { scale: 1, opacity: isFocused ? 0.45 : 0.22 }
+                        }
+                        transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+                      />
+                      <circle
+                        cx={spot.cx}
+                        cy={spot.cy}
+                        r="6.2"
+                        fill="#FAF6F3"
+                        stroke={spot.accent}
+                        strokeWidth="2.5"
+                      />
+                      <circle cx={spot.cx} cy={spot.cy} r="2.2" fill="#752D43" />
+
+                      {showLabels && (
+                        <g>
+                          <line
+                            x1={spot.cx}
+                            y1={spot.cy}
+                            x2={spot.bx}
+                            y2={spot.by}
+                            stroke={spot.accent}
+                            strokeOpacity={isFocused ? 0.95 : 0.72}
+                            strokeWidth={isFocused ? 2 : 1.5}
+                            strokeDasharray="3.5 3.5"
+                          />
+                          <rect
+                            x={rectX}
+                            y={spot.by - 14}
+                            width={pillW}
+                            height="26"
+                            rx="13"
+                            fill="#231209"
+                            fillOpacity="0.92"
+                            stroke={spot.accent}
+                            strokeOpacity={isFocused ? 0.95 : 0.5}
+                            strokeWidth={isFocused ? 1.8 : 1.2}
+                          />
+                          <circle cx={rectX + 14} cy={spot.by - 1} r="8.2" fill="#752D43" />
+                          <text
+                            x={rectX + 14}
+                            y={spot.by + 2.5}
+                            textAnchor="middle"
+                            fill="#FAF6F3"
+                            fontSize="9"
+                            fontWeight="700"
+                            fontFamily="sans-serif"
+                          >
+                            {spot.num}
+                          </text>
+                          <text
+                            x={rectX + 28}
+                            y={spot.by + 2.8}
+                            fill="#FAF6F3"
+                            fontSize="11"
+                            fontWeight="600"
+                            fontFamily="sans-serif"
+                          >
+                            {spot.title}
+                          </text>
+                        </g>
+                      )}
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+
+            {/* Interactive 3-Joint Visual Legend (tap any card to spotlight that joint) */}
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {activeGuide.callouts.map((c) => (
-                <div
-                  key={c.num}
-                  className="flex items-start gap-2.5 px-3 py-2 rounded-xl bg-white/6 border border-white/10"
-                >
-                  <span className="tabular-nums-mono w-6 h-6 rounded-full bg-[#752D43] text-[#FAF6F3] text-[10.5px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                    {c.num}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[12.5px] font-semibold text-[#FAF6F3] leading-tight">
-                      {c.title}
-                    </p>
-                    <p className="text-[11.5px] text-[#F2EAE5]/75 leading-snug mt-0.5">
-                      {c.detail}
-                    </p>
-                  </div>
-                </div>
-              ))}
+              {activeGuide.hotspots.map((c) => {
+                const isSelected = activeJointNum === c.num;
+                return (
+                  <button
+                    key={c.num}
+                    type="button"
+                    onClick={() =>
+                      setActiveJointNum((prev) => (prev === c.num ? null : c.num))
+                    }
+                    className={`flex items-start gap-2.5 px-3 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#752D43]/40 border-[#FF9EBA]/60'
+                        : 'bg-white/6 hover:bg-white/12 border-white/10'
+                    }`}
+                  >
+                    <span className="tabular-nums-mono w-6 h-6 rounded-full bg-[#752D43] text-[#FAF6F3] text-[10.5px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      {c.num}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[12.5px] font-semibold text-[#FAF6F3] leading-tight">
+                        {c.title}
+                      </p>
+                      <p className="text-[11.5px] text-[#F2EAE5]/75 leading-snug mt-0.5">
+                        {c.detail}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -946,7 +694,9 @@ export function PostureGuidesSection({
                   }
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#752D43] hover:bg-[#5A1E31] text-[#FAF6F3] text-[13px] font-medium transition-colors cursor-pointer"
                 >
-                  <span>Practice Live with {activeGuide.recommendedTeacherName.split(' ')[0]}</span>
+                  <span>
+                    Practice Live with {activeGuide.recommendedTeacherName.split(' ')[0]}
+                  </span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
