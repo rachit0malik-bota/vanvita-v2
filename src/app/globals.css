@@ -155,16 +155,10 @@
   }
 }
 
-.animate-blob-slow {
-  animation: floatSlow 7s ease-in-out infinite;
-}
-
-.animate-blob-slow-reverse {
-  animation: floatSlowReverse 8s ease-in-out infinite;
-}
-
+.animate-blob-slow,
+.animate-blob-slow-reverse,
 .animate-mist-drift {
-  animation: mistDrift 18s ease-in-out infinite alternate;
+  animation: none;
 }
 
 .animate-ember-ping {

@@ -382,10 +382,9 @@ export function BreathCadenceDiagram({ className = '' }: { className?: string })
           <motion.circle
             cx="156"
             cy="18"
-            r="6"
+            r="7"
             fill="#FF9EBA"
-            style={{ originX: '156px', originY: '18px' }}
-            animate={{ opacity: [0.65, 0.15, 0.65], scale: [0.85, 1.45, 0.85] }}
+            animate={{ opacity: [0.65, 0.15, 0.65] }}
             transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
           />
         )}

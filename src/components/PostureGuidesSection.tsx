@@ -11,7 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { RevealOnScroll, SectionEntrance } from './RevealOnScroll';
+import { SectionEntrance } from './RevealOnScroll';
 
 export type PostureProblemId =
   | 'neck-desk'
@@ -356,15 +356,18 @@ const POSTURE_GUIDES: PostureGuideSpec[] = [
 ];
 
 interface PostureGuidesSectionProps {
+  collapsible?: boolean;
   onBookWithMaster: (masterId: string, contextTitle: string) => void;
   onNavigateToSchedule: () => void;
 }
 
 export function PostureGuidesSection({
+  collapsible = false,
   onBookWithMaster,
   onNavigateToSchedule,
 }: PostureGuidesSectionProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const [sectionOpen, setSectionOpen] = useState(!collapsible);
   const [selectedId, setSelectedId] = useState<PostureProblemId>('neck-desk');
   const [activeJointNum, setActiveJointNum] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(!prefersReducedMotion);
@@ -374,27 +377,77 @@ export function PostureGuidesSection({
   const activeGuide =
     POSTURE_GUIDES.find((g) => g.id === selectedId) || POSTURE_GUIDES[0];
   const animActive = isPlaying && !prefersReducedMotion;
+  const isSectionExpanded = !collapsible || sectionOpen;
+
+  if (collapsible && !isSectionExpanded) {
+    return (
+      <section id="posture-guides" className="relative py-6 sm:py-8 bg-[#F2EAE5]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="bg-white rounded-[1.75rem] border border-[#D8CEC4] soft-card-shadow p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-16 h-11 rounded-xl overflow-hidden bg-[#231209] border border-[#D8CEC4] shrink-0">
+                <img
+                  src={activeGuide.imageUrl}
+                  alt={activeGuide.imageAlt}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="font-display text-[10.5px] uppercase tracking-[0.14em] text-[#752D43] font-semibold">
+                  Free Visual Guides · 5 Pain Points
+                </p>
+                <h2 className="font-serif text-[19px] sm:text-[22px] font-normal text-[#3B2314] leading-snug">
+                  Learn posture relief, joint by joint
+                </h2>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              aria-expanded={false}
+              onClick={() => setSectionOpen(true)}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#FBF0F2] hover:bg-[#752D43] border border-[#752D43]/25 text-[13px] font-semibold text-[#752D43] hover:text-[#FAF6F3] transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[42px]"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Explore Free Posture Guides</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <SectionEntrance
       id="posture-guides"
-      className="relative py-12 sm:py-16 lg:py-20 bg-[#F2EAE5] overflow-hidden"
+      immediate={collapsible}
+      className="relative py-10 sm:py-14 bg-[#F2EAE5] overflow-hidden"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <RevealOnScroll>
-          <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-9">
-            <span className="inline-flex items-center gap-1.5 font-display tracking-[0.16em] uppercase text-[11px] font-semibold text-[#752D43] bg-[#FBF0F2] border border-[#752D43]/20 px-3.5 py-1.5 rounded-full mb-3">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span className="inline-flex items-center gap-1.5 font-display tracking-[0.16em] uppercase text-[11px] font-semibold text-[#752D43] bg-[#FBF0F2] border border-[#752D43]/20 px-3.5 py-1.5 rounded-full mb-2.5">
               <Sparkles className="w-3.5 h-3.5 text-[#E8508A]" />
               <span>Free Visual Posture Guides</span>
             </span>
-            <h2 className="font-serif text-[28px] min-[390px]:text-[32px] sm:text-[42px] font-normal leading-[1.1] tracking-[-0.02em] text-[#3B2314]">
+            <h2 className="font-serif text-[26px] min-[390px]:text-[30px] sm:text-[38px] font-normal leading-[1.1] tracking-[-0.02em] text-[#3B2314]">
               Learn how each posture relieves tension,{' '}
-              <span className="font-cursive text-[40px] min-[390px]:text-[46px] sm:text-[58px] text-[#752D43] font-normal leading-none">
+              <span className="font-cursive text-[38px] sm:text-[50px] text-[#752D43] font-normal leading-none">
                 joint by joint.
               </span>
             </h2>
           </div>
-        </RevealOnScroll>
+
+          {collapsible && (
+            <button
+              type="button"
+              onClick={() => setSectionOpen(false)}
+              className="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#EAE1DA] border border-[#D8CEC4] text-[12.5px] font-medium text-[#51372E] transition-colors cursor-pointer shrink-0"
+            >
+              <span>Collapse Guides</span>
+            </button>
+          )}
+        </div>
 
         {/* Problem Selector Pills */}
         <div
@@ -500,7 +553,7 @@ export function PostureGuidesSection({
                 />
               </motion.div>
 
-              {/* Animated Joint Rings, Soft Radial Breath Glow & Leader Labels Overlay */}
+              {/* Joint Articulation Pins & Leader Labels Overlay (zero drifting coordinates) */}
               <svg
                 viewBox="0 0 640 360"
                 fill="none"
@@ -508,34 +561,6 @@ export function PostureGuidesSection({
                 className="absolute inset-0 w-full h-full pointer-events-none"
                 aria-hidden="true"
               >
-                <defs>
-                  <radialGradient id="postureBreathGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor={activeGuide.breathAnchor.color} stopOpacity="0.45" />
-                    <stop offset="65%" stopColor={activeGuide.breathAnchor.color} stopOpacity="0.12" />
-                    <stop offset="100%" stopColor={activeGuide.breathAnchor.color} stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-
-                {/* Rhythmic Soft Radial Breath Aura over Ribcage */}
-                <motion.ellipse
-                  cx={activeGuide.breathAnchor.cx}
-                  cy={activeGuide.breathAnchor.cy}
-                  rx={activeGuide.breathAnchor.rx}
-                  ry={activeGuide.breathAnchor.ry}
-                  fill="url(#postureBreathGlow)"
-                  style={{
-                    originX: `${activeGuide.breathAnchor.cx}px`,
-                    originY: `${activeGuide.breathAnchor.cy}px`,
-                  }}
-                  animate={
-                    animActive
-                      ? { scale: [0.85, 1.32, 0.85], opacity: [0.25, 0.85, 0.25] }
-                      : { scale: 1, opacity: 0.35 }
-                  }
-                  transition={{ duration: 5.8, repeat: Infinity, ease: 'easeInOut' }}
-                />
-
-                {/* Precise Articulation Rings & Leader Lines */}
                 {activeGuide.hotspots.map((spot) => {
                   const isFocused = activeJointNum === spot.num;
                   const pillW = Math.max(114, spot.title.length * 6.8 + 38);
@@ -543,20 +568,15 @@ export function PostureGuidesSection({
 
                   return (
                     <g key={spot.num}>
-                      {/* Pulsing Joint Halo */}
                       <motion.circle
                         cx={spot.cx}
                         cy={spot.cy}
-                        r={isFocused ? 18 : 13}
+                        r={isFocused ? 16 : 12}
                         fill={spot.accent}
-                        style={{ originX: `${spot.cx}px`, originY: `${spot.cy}px` }}
                         animate={
                           animActive
-                            ? {
-                                scale: isFocused ? [1, 1.35, 1] : [0.85, 1.25, 0.85],
-                                opacity: isFocused ? [0.28, 0.55, 0.28] : [0.16, 0.36, 0.16],
-                              }
-                            : { scale: 1, opacity: isFocused ? 0.45 : 0.22 }
+                            ? { opacity: isFocused ? [0.28, 0.55, 0.28] : [0.14, 0.34, 0.14] }
+                            : { opacity: isFocused ? 0.45 : 0.2 }
                         }
                         transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
                       />

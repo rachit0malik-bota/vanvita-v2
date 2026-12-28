@@ -35,6 +35,7 @@ export function HomeView() {
         onNavigate={navigateTo}
       />
       <PostureGuidesSection
+        collapsible
         onBookWithMaster={bookFromLibrary}
         onNavigateToSchedule={() => navigateTo('schedule')}
       />
