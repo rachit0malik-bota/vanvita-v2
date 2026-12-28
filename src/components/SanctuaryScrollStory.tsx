@@ -295,28 +295,21 @@ export function SanctuaryScrollStory({
 
   const [manualSlide, setManualSlide] = useState(0);
   const [scrollBeatIndex, setScrollBeatIndex] = useState(0);
-  const [mobileChapter, setMobileChapter] = useState<number>(0);
-  const [mobileManualPhoto, setMobileManualPhoto] = useState(false);
   const [isSlideshowPaused, setIsSlideshowPaused] = useState(false);
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
 
   // Gentle slideshow cycling while viewing Beat 1 at the top of the page
   useEffect(() => {
-    if (prefersReducedMotion || isSlideshowPaused || scrollBeatIndex > 0 || mobileChapter > 0) {
+    if (prefersReducedMotion || isSlideshowPaused || scrollBeatIndex > 0) {
       return;
     }
     const timer = window.setInterval(() => {
       setManualSlide((prev) => (prev + 1) % HERO_SLIDES.length);
     }, 5500);
     return () => window.clearInterval(timer);
-  }, [prefersReducedMotion, isSlideshowPaused, scrollBeatIndex, mobileChapter]);
+  }, [prefersReducedMotion, isSlideshowPaused, scrollBeatIndex]);
 
   const stepDesktopSlide = (delta: number) => {
-    setManualSlide((prev) => (prev + delta + HERO_SLIDES.length) % HERO_SLIDES.length);
-  };
-
-  const stepMobileSlide = (delta: number) => {
-    setMobileManualPhoto(true);
     setManualSlide((prev) => (prev + delta + HERO_SLIDES.length) % HERO_SLIDES.length);
   };
 
@@ -333,8 +326,6 @@ export function SanctuaryScrollStory({
 
   const activeDesktopBeat = scrollBeatIndex;
   const displayedDesktopSlide = activeDesktopBeat > 0 ? activeDesktopBeat : manualSlide;
-  const displayedMobileSlide =
-    mobileChapter > 0 && !mobileManualPhoto ? mobileChapter : manualSlide;
 
   const beatTransitionClass = prefersReducedMotion
     ? 'transition-none'
@@ -345,20 +336,17 @@ export function SanctuaryScrollStory({
       ? 'opacity-100 translate-y-0 visible pointer-events-auto z-20'
       : 'opacity-0 translate-y-2 invisible pointer-events-none z-10';
 
-  const MOBILE_CHAPTER_TABS = ['Intro', 'Breath', 'Paths', 'Rhythm'];
-
   return (
     <div className="relative bg-[#F2EAE5]">
       {/* ================================================================
-          MOBILE HERO (< lg): Zero-gap, non-pinned crisp visual stage
+          MOBILE HERO (< lg): Calm, minimal, uncluttered visual stage
          ================================================================ */}
       <section
         aria-label="VANVITA Wellbeing Hero"
         className="lg:hidden relative bg-[#2A170C] text-[#FAF6F3] overflow-hidden"
       >
-        {/* Full-bleed photo stage tucked cleanly beneath the floating pill navbar */}
         <div className="relative pt-[68px]">
-          <div className="relative w-full aspect-[4/3] min-h-[250px] max-h-[380px] overflow-hidden bg-[#2A170C]">
+          <div className="relative w-full aspect-[4/3] min-h-[240px] max-h-[340px] overflow-hidden bg-[#2A170C]">
             {HERO_SLIDES.map((slide, idx) => (
               <img
                 key={slide.id}
@@ -366,10 +354,10 @@ export function SanctuaryScrollStory({
                 alt={slide.alt}
                 fetchPriority={idx === 0 ? 'high' : 'auto'}
                 decoding="sync"
-                aria-hidden={idx !== displayedMobileSlide}
+                aria-hidden={idx !== manualSlide}
                 className={`absolute inset-0 w-full h-full object-cover object-[50%_18%] ${
                   prefersReducedMotion ? '' : 'transition-opacity duration-500 ease-out'
-                } ${idx === displayedMobileSlide ? 'opacity-100' : 'opacity-0'}`}
+                } ${idx === manualSlide ? 'opacity-100' : 'opacity-0'}`}
               />
             ))}
             <div
@@ -377,227 +365,78 @@ export function SanctuaryScrollStory({
               className="absolute inset-0 pointer-events-none"
               style={{
                 background:
-                  'linear-gradient(180deg, #2A170C 0%, rgba(42,23,12,0.35) 14%, transparent 32%, transparent 62%, rgba(42,23,12,0.88) 90%, #2A170C 100%)',
+                  'linear-gradient(180deg, #2A170C 0%, rgba(42,23,12,0.35) 14%, transparent 32%, transparent 62%, rgba(42,23,12,0.9) 92%, #2A170C 100%)',
               }}
             />
-          </div>
-        </div>
 
-        {/* Compact controls & hero copy sitting directly below photo (zero dead void) */}
-        <div className="relative z-10 -mt-3 px-4 min-[390px]:px-5 pb-7 max-w-xl mx-auto">
-          {/* Slideshow arrows + dots + interactive chapter pills */}
-          <div className="flex flex-col items-center gap-2.5 mb-3.5">
+            {/* Minimal inline dots anchored softly in photo bottom fade */}
             <div
-              className="flex items-center justify-center gap-2"
+              className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5"
               role="group"
               aria-label="Hero studio photo slideshow"
             >
-              <button
-                type="button"
-                onClick={() => stepMobileSlide(-1)}
-                aria-label="Previous hero photo"
-                className="w-7 h-7 rounded-full border border-white/20 bg-white/8 text-[#FAF6F3]/85 hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              <div className="flex items-center gap-1.5">
-                {HERO_SLIDES.map((slide, idx) => (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    onClick={() => {
-                      setMobileManualPhoto(true);
-                      setManualSlide(idx);
-                    }}
-                    aria-label={`View slide ${idx + 1}: ${slide.beatLabel}`}
-                    aria-pressed={idx === displayedMobileSlide}
-                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      idx === displayedMobileSlide
-                        ? 'w-7 bg-[#FF9EBA]'
-                        : 'w-2.5 bg-white/35 hover:bg-white/60'
-                    }`}
-                  />
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => stepMobileSlide(1)}
-                aria-label="Next hero photo"
-                className="w-7 h-7 rounded-full border border-white/20 bg-white/8 text-[#FAF6F3]/85 hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div
-              role="tablist"
-              aria-label="Intro chapters"
-              className="flex flex-wrap items-center justify-center gap-1"
-            >
-              {MOBILE_CHAPTER_TABS.map((label, idx) => {
-                const isSelected = mobileChapter === idx;
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => {
-                      setMobileManualPhoto(false);
-                      setMobileChapter(idx);
-                    }}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                      isSelected
-                        ? 'bg-[#752D43] text-[#FAF6F3] border border-[#FF9EBA]/40'
-                        : 'bg-white/8 text-[#F2EAE5]/75 border border-white/10 hover:text-white'
-                    }`}
-                  >
-                    0{idx + 1} · {label}
-                  </button>
-                );
-              })}
+              {HERO_SLIDES.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setManualSlide(idx)}
+                  aria-label={`View slide ${idx + 1}: ${slide.beatLabel}`}
+                  aria-pressed={idx === manualSlide}
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    idx === manualSlide
+                      ? 'w-6 bg-[#FF9EBA]'
+                      : 'w-2 bg-white/40 hover:bg-white/65'
+                  }`}
+                />
+              ))}
             </div>
           </div>
+        </div>
 
-          {/* Mobile Active Chapter (mutually exclusive — never overlaps) */}
-          {mobileChapter === 0 && (
-            <div className="text-center">
-              <p className="text-[11.5px] min-[390px]:text-xs font-medium tracking-[0.06em] text-[#FF9EBA] mb-1.5">
-                {siteContent.heroBadge}
-              </p>
-              <h1 className="font-serif text-[32px] min-[390px]:text-[36px] sm:text-[46px] font-normal text-[#FAF6F3] leading-[1.04] tracking-[-0.015em] mb-2.5">
-                {siteContent.heroHeadlineStart}{' '}
-                <span className="font-cursive text-[46px] min-[390px]:text-[52px] sm:text-[66px] text-[#FF9EBA] font-normal leading-none inline-block -mb-2">
-                  {siteContent.heroHeadlineAccent}
-                </span>{' '}
-                {siteContent.heroHeadlineEnd}
-              </h1>
-              <p className="font-sans-clean text-[13.5px] min-[390px]:text-sm leading-[1.55] text-[#FAF6F3]/85 max-w-md mx-auto mb-4">
-                {siteContent.heroSubtitle}
-              </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={onBookFreeIntro}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-[13.5px] font-semibold text-[#752D43] bg-[#FAF6F3] hover:bg-white rounded-full shadow-[0_10px_24px_rgba(0,0,0,0.3)] transition-colors whitespace-nowrap cursor-pointer min-h-[44px]"
-                >
-                  <span>{siteContent.heroPrimaryCta}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    window.dispatchEvent(new Event('vanvita:open-finder'));
-                    const el = document.querySelector('#yoga-finder');
-                    if (el) {
-                      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    } else {
-                      onNavigate('online-wellness');
-                    }
-                  }}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-[13.5px] font-medium text-[#FAF6F3] bg-white/10 hover:bg-white/20 border border-[#FAF6F3]/35 rounded-full transition-colors whitespace-nowrap cursor-pointer min-h-[44px]"
-                >
-                  <span>{siteContent.heroSecondaryCta}</span>
-                </button>
-              </div>
-              {activeInquiryCount > 0 && (
-                <div className="mt-3.5">
-                  <button
-                    type="button"
-                    onClick={onOpenInquiries}
-                    className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-medium text-[#FAF6F3] hover:bg-white/25 transition-colors cursor-pointer"
-                  >
-                    <CalendarCheck2 className="w-4 h-4 text-[#FF9EBA]" />
-                    <span>
-                      Saved inquiries (<span className="tabular-nums-mono">{activeInquiryCount}</span>)
-                    </span>
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
+        <div className="relative z-10 px-5 pt-4 pb-9 max-w-md mx-auto text-center">
+          <p className="text-[11px] font-medium tracking-[0.08em] text-[#FF9EBA] mb-2">
+            {siteContent.heroBadge}
+          </p>
 
-          {mobileChapter === 1 && (
-            <div className="text-center">
-              <p className="text-[11.5px] font-medium tracking-[0.08em] uppercase text-[#FF9EBA] mb-1.5">
-                02 · Restorative Balance
-              </p>
-              <h2 className="font-serif text-[28px] min-[390px]:text-[32px] font-normal leading-[1.08] tracking-[-0.015em] text-[#FAF6F3] mb-2">
-                Your wellness, guided. Live{' '}
-                <span className="font-cursive text-[40px] min-[390px]:text-[46px] text-[#FF9EBA] font-normal leading-none inline-block">
-                  fully.
-                </span>
-              </h2>
-              <p className="text-[13.5px] leading-[1.55] text-[#FAF6F3]/85 max-w-md mx-auto mb-3.5">
-                Restorative postures and calm breathwork ease chronic tension across Europe and USA hours.
-              </p>
-              <BreathCadenceDiagram className="max-w-md mx-auto text-left" />
-            </div>
-          )}
+          <h1 className="font-serif text-[34px] min-[390px]:text-[38px] font-normal text-[#FAF6F3] leading-[1.06] tracking-[-0.015em] mb-3">
+            {siteContent.heroHeadlineStart}{' '}
+            <span className="font-cursive text-[48px] min-[390px]:text-[54px] text-[#FF9EBA] font-normal leading-none inline-block -mb-2">
+              {siteContent.heroHeadlineAccent}
+            </span>{' '}
+            {siteContent.heroHeadlineEnd}
+          </h1>
 
-          {mobileChapter === 2 && (
-            <div className="text-center">
-              <p className="text-[11.5px] font-medium tracking-[0.08em] uppercase text-[#FF9EBA] mb-1.5">
-                03 · Personalised Guidance
-              </p>
-              <h2 className="font-serif text-[26px] min-[390px]:text-[28px] font-normal leading-[1.1] tracking-[-0.015em] text-[#FAF6F3] mb-3.5">
-                Four ways into steadier everyday balance.
-              </h2>
-              <div className="grid grid-cols-2 gap-2.5 text-left">
-                {CALM_PILLARS.map(({ title, detail, target, Icon }) => (
-                  <button
-                    key={title}
-                    type="button"
-                    onClick={() => onNavigate(target)}
-                    className="group p-3.5 rounded-2xl bg-[#FAF6F3]/95 hover:bg-white border border-[#D8CEC4] transition-all cursor-pointer flex flex-col justify-between gap-2 shadow-sm"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="w-8 h-8 rounded-xl bg-[#FBF0F2] text-[#752D43] flex items-center justify-center shrink-0">
-                        <Icon className="w-5 h-5" />
-                      </span>
-                      <ArrowRight className="w-4 h-4 text-[#752D43] opacity-70" />
-                    </div>
-                    <div>
-                      <p className="text-[13px] font-semibold text-[#3B2314] leading-snug">{title}</p>
-                      <p className="text-[11.5px] leading-snug text-[#6E5343] mt-0.5">{detail}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          <p className="font-sans-clean text-[13.5px] leading-[1.55] text-[#FAF6F3]/80 max-w-[310px] mx-auto mb-6">
+            {siteContent.heroSubtitle}
+          </p>
 
-          {mobileChapter === 3 && (
-            <div className="text-center">
-              <p className="text-[11.5px] font-medium tracking-[0.08em] uppercase text-[#FF9EBA] mb-1.5">
-                04 · Global Rhythm &amp; Retreats
-              </p>
-              <h2 className="font-serif text-[26px] min-[390px]:text-[30px] font-normal leading-[1.08] tracking-[-0.015em] text-[#FAF6F3] mb-2">
-                Rooted in authentic practice, built for real schedules.
-              </h2>
-              <p className="text-[13.5px] leading-[1.55] text-[#FAF6F3]/85 max-w-md mx-auto mb-3.5">
-                Book a free 20-minute intro, join live EU &amp; USA sessions, or plan licensed India retreats.
-              </p>
-              <TimeZoneBridgeDiagram className="max-w-md mx-auto mb-3.5 text-left" />
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={onBookFreeIntro}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[44px] rounded-full bg-[#FAF6F3] hover:bg-white text-[#752D43] text-[13.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-md"
-                >
-                  <span>Book Free Intro</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('schedule')}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-full bg-white/12 hover:bg-white/22 border border-white/25 text-[#FAF6F3] text-[13.5px] font-medium transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <span>View Weekly Schedule</span>
-                </button>
-              </div>
-            </div>
-          )}
+          <div className="flex flex-col items-center gap-3.5">
+            <button
+              type="button"
+              onClick={onBookFreeIntro}
+              className="w-full max-w-[290px] inline-flex items-center justify-center gap-2 px-6 py-3.5 text-[14px] font-semibold text-[#752D43] bg-[#FAF6F3] hover:bg-white rounded-full shadow-[0_10px_24px_rgba(0,0,0,0.3)] transition-colors whitespace-nowrap cursor-pointer min-h-[46px]"
+            >
+              <span>{siteContent.heroPrimaryCta}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                window.dispatchEvent(new Event('vanvita:open-finder'));
+                const el = document.querySelector('#yoga-finder');
+                if (el) {
+                  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                  onNavigate('online-wellness');
+                }
+              }}
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#FF9EBA] hover:text-white transition-colors cursor-pointer py-1"
+            >
+              <span>{siteContent.heroSecondaryCta}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </section>
 
