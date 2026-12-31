@@ -90,8 +90,8 @@ export class AuthError extends Error {
 // Invite a new teacher (admin only – uses service-role key)
 //
 // Flow:
-//  1. Try inviteUserByEmail  → creates user + sends email automatically
-//  2. If Supabase says "already registered" (expired OTP re-send scenario):
+//  1. Try inviteUserByEmail  → creates user + sends via Supabase mailer
+//  2. If the user already exists, or Supabase hits its 2-emails/hour cap:
 //       a. generateLink({ type: 'invite' }) → produces a fresh OTP link
 //       b. Send the email ourselves via Resend
 //  Any other Supabase error is re-thrown.
@@ -131,17 +131,20 @@ export async function inviteTeacher(rawEmail: string, fullName: string): Promise
     return;
   }
 
-  // ── Step 2: User already exists (expired token re-send) ───────────────────
+  const errorMessage = error.message?.toLowerCase() ?? '';
   const isAlreadyRegistered =
-    error.message?.toLowerCase().includes('already been registered') ||
-    error.message?.toLowerCase().includes('already registered') ||
+    errorMessage.includes('already been registered') ||
+    errorMessage.includes('already registered') ||
     error.status === 422;
+  const isRateLimited =
+    errorMessage.includes('rate limit') ||
+    error.status === 429;
 
-  if (!isAlreadyRegistered) {
+  if (!isAlreadyRegistered && !isRateLimited) {
     throw new Error(`Failed to invite ${email}: ${error.message}`);
   }
 
-  // generateLink produces a fresh OTP for an existing user without 422 errors
+  // generateLink produces a fresh OTP without using Supabase's mailer
   const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
     type: 'invite',
     email,
@@ -153,22 +156,30 @@ export async function inviteTeacher(rawEmail: string, fullName: string): Promise
 
   if (linkError || !linkData?.properties?.action_link) {
     throw new Error(
-      `Failed to re-invite ${email}: ${linkError?.message ?? 'Could not generate invite link'}`,
+      `Failed to invite ${email}: ${linkError?.message ?? 'Could not generate invite link'}`,
     );
   }
 
-  // Update invite status back to pending + refresh invitedAt
   const userId = linkData.user?.id;
   if (userId) {
     await upsertInvitePending(userId, email, fullName);
   }
 
-  // Send manually via Resend
-  await sendTeacherInviteEmail({
-    email,
-    fullName,
-    inviteUrl: linkData.properties.action_link,
-  });
+  try {
+    await sendTeacherInviteEmail({
+      email,
+      fullName,
+      inviteUrl: linkData.properties.action_link,
+    });
+  } catch (sendErr) {
+    if (isRateLimited) {
+      const detail = sendErr instanceof Error ? sendErr.message : 'Resend send failed';
+      throw new Error(
+        `Supabase invite mail is rate-limited, and the Resend fallback could not deliver to ${email}. ${detail}`,
+      );
+    }
+    throw sendErr;
+  }
 }
 
 // ---------------------------------------------------------------------------

@@ -167,7 +167,7 @@ export async function sendSessionReminder(params: {
 }
 
 // ---------------------------------------------------------------------------
-// Teacher invite (sent manually when generateLink is used for re-invite)
+// Teacher invite (generateLink creates the Auth user; Resend delivers the mail)
 // ---------------------------------------------------------------------------
 export async function sendTeacherInviteEmail(params: {
   email: string;
@@ -176,16 +176,19 @@ export async function sendTeacherInviteEmail(params: {
 }) {
   const resend = getResend();
   if (!resend) {
-    console.warn('[email] skipping invite email – no RESEND_API_KEY');
-    return;
+    throw new Error('Invite email could not be sent because RESEND_API_KEY is not set.');
   }
 
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from: FROM,
     to: params.email,
     subject: 'You\'ve been invited to VANVITA Wellbeing',
     html: teacherInviteHtml(params),
   });
+
+  if (error) {
+    throw new Error(`Invite email could not be sent: ${error.message}`);
+  }
 }
 
 // ---------------------------------------------------------------------------
