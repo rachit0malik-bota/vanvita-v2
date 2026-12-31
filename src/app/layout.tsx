@@ -6,6 +6,7 @@ import {
   Marcellus,
   Reenie_Beanie,
 } from 'next/font/google';
+import { GlobalApiLoader } from '../components/GlobalApiLoader';
 import { LegacyHashRedirect } from '../components/LegacyHashRedirect';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from '../lib/site';
 import './layers.css';
@@ -84,9 +85,10 @@ const fontVariables = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`scroll-smooth ${fontVariables}`}>
-      <body className="bg-[#F2EAE5] text-[#3B2314] antialiased selection:bg-[#E8508A]/25 selection:text-[#3B2314]">
+    <html lang="en" data-scroll-behavior="smooth" className={`scroll-smooth ${fontVariables}`} suppressHydrationWarning>
+      <body className="bg-[#F2EAE5] text-[#3B2314] antialiased selection:bg-[#E8508A]/25 selection:text-[#3B2314]" suppressHydrationWarning>
         <LegacyHashRedirect />
+        <GlobalApiLoader />
         {children}
       </body>
     </html>
