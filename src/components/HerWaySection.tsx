@@ -1,12 +1,13 @@
 'use client';
 
 import { ArrowRight, HeartHandshake } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   HERWAY_PILLARS,
   HERWAY_SANCTUARY_IMAGE,
+  HERWAY_STEAM_VIDEO,
+  HERWAY_WATER_POSTER,
 } from '../data/vanvitaData';
-import { ResilientImage } from './ResilientImage';
 import { RevealOnScroll, SectionEntrance } from './RevealOnScroll';
 
 interface HerWaySectionProps {
@@ -20,6 +21,8 @@ export function HerWaySection({
   onExploreHerWay,
   onJoinPilot,
 }: HerWaySectionProps) {
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
   return (
     <SectionEntrance
       id="herway"
@@ -39,20 +42,25 @@ export function HerWaySection({
         <RevealOnScroll>
           <div className="bg-white rounded-[2.75rem] border border-[#D8CEC4] soft-card-shadow overflow-hidden">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-              {/* Left Authentic Supervised HerWAY Studio Photography */}
-              <div className="lg:col-span-5 relative min-h-[340px] lg:min-h-[500px] bg-[#2A170C]">
-                <ResilientImage
-                  src={HERWAY_SANCTUARY_IMAGE}
-                  alt="Supervised postpartum somatic guidance and breathwork alignment inside VANVITA studio"
-                  fallbackTitle="HerWAY Pilot Sanctuary"
-                  className="w-full h-full object-cover object-[50%_20%]"
+              {/* Left Ambient Sanctuary Loop — Warm Terracotta Tea & Linen Bolsters */}
+              <div className="lg:col-span-5 relative min-h-[340px] lg:min-h-[500px] bg-[#51372E]">
+                <video
+                  src={HERWAY_STEAM_VIDEO}
+                  poster={HERWAY_WATER_POSTER}
+                  autoPlay={!prefersReducedMotion}
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  className="w-full h-full object-cover object-center"
+                  aria-label="Warm terracotta teacup with gentle herbal steam resting beside a folded sage blanket and cream linen bolster"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2A170C]/92 via-[#2A170C]/28 to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#3A251E]/92 via-[#3A251E]/30 to-transparent"
                 />
                 <div className="absolute bottom-7 left-7 right-7 text-[#F2EAE5]">
-                  <p className="text-[13px] font-medium text-[#FF9EBA] mb-2">
+                  <p className="text-[13px] font-medium text-[#E8899D] mb-2">
                     Small Supervised Pilot · Open for Enrolment
                   </p>
                   <p className="text-[20px] font-medium leading-snug text-[#F2EAE5]">

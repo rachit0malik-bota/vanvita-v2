@@ -1,7 +1,6 @@
 'use client';
 
 import { YogaServicesOverview } from '../components/HomeExperiences';
-import { PostureGuidesSection } from '../components/PostureGuidesSection';
 import { PracticeLibrary } from '../components/PracticeLibrary';
 import { YogaSpecialistFinder } from '../components/YogaSpecialistFinder';
 import { useBooking } from '../context/BookingContext';
@@ -24,10 +23,6 @@ export function OnlineWellnessView() {
         onExploreBusiness={() => navigateTo('business')}
         onBookFreeIntro={bookFreeIntro}
         onSelectDiscipline={selectDiscipline}
-      />
-      <PostureGuidesSection
-        onBookWithMaster={bookFromLibrary}
-        onNavigateToSchedule={() => navigateTo('schedule')}
       />
       <PracticeLibrary
         initialGuideId={null}

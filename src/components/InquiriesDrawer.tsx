@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { CalendarClock, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { InquiryType, SavedInquiry } from '../types/vanvita';
+import { UserTime } from './UserTime';
 
 interface InquiriesDrawerProps {
   isOpen: boolean;
@@ -158,8 +159,8 @@ export function InquiriesDrawer({
                       <p>
                         <span className="text-[#8A7367]">When: </span>
                         <span className="text-[#51372E]">
-                          {item.formattedLocalDate} ·{' '}
-                          <span className="tabular-nums-mono">{item.formattedLocalTime}</span>
+                          <UserTime value={item.slotUtcIso} variant="dateWeekday" /> ·{' '}
+                          <UserTime className="tabular-nums-mono" value={item.slotUtcIso} variant="time" showZone />
                         </span>
                       </p>
                       <p>
@@ -177,6 +178,12 @@ export function InquiriesDrawer({
                           <span className="text-[#51372E]">{item.preferredMasterName}</span>
                         </p>
                       )}
+                      {item.createdAtIso ? (
+                        <p>
+                          <span className="text-[#8A7367]">Booked: </span>
+                          <UserTime className="text-[#51372E]" value={item.createdAtIso} variant="datetime" showZone />
+                        </p>
+                      ) : null}
                       <p>
                         <span className="text-[#8A7367]">Member: </span>
                         <span className="text-[#51372E]">

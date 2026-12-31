@@ -10,22 +10,46 @@
     "build": "next build",
     "start": "next start --port 3000",
     "clean": "rm -rf .next out",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "migrate": "tsx scripts/migrate.ts migrate",
+    "migrate:info": "tsx scripts/migrate.ts info",
+    "migrate:validate": "tsx scripts/migrate.ts validate",
+    "migrate:repair": "tsx scripts/migrate.ts repair",
+    "migrate:baseline": "tsx scripts/migrate.ts baseline",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:studio": "drizzle-kit studio",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "astryx": "node node_modules/@astryxdesign/cli/clients/cli/bin/astryx.mjs"
   },
   "dependencies": {
+    "@astryxdesign/cli": "0.7.36",
+    "@astryxdesign/core": "0.7.36",
+    "@astryxdesign/theme-chocolate": "0.7.36",
+    "@stylexjs/stylex": "^0.19.2",
+    "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/postcss": "^4.3.5",
+    "drizzle-orm": "^0.44.7",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
     "next": "^16.5.3",
+    "postgres": "^3.4.11",
     "react": "^19.0.1",
-    "react-dom": "^19.0.1"
+    "react-dom": "^19.0.1",
+    "resend": "^4.8.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^3.2.7",
+    "dotenv": "^16.6.1",
+    "drizzle-kit": "^0.31.11",
     "node": "^22.24.0",
     "tailwindcss": "^4.3.3",
-    "typescript": "^5.9.3"
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
   }
 }

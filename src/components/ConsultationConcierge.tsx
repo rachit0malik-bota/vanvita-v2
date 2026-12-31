@@ -4,27 +4,37 @@ import { FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   CalendarCheck2,
+  CalendarPlus,
   CheckCircle2,
-  Clock,
-  SlidersHorizontal,
+  ChevronLeft,
+  ChevronRight,
+  Globe,
+  MessageCircle,
   X,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useVanvitaCms } from '../context/VanvitaCmsContext';
+import { UserTime } from './UserTime';
 import {
-  BUSINESS_PROGRAMS,
-  COACHING_DISCIPLINES,
-  CONSULTATION_UTC_HOURS,
-  GLOBAL_TIMEZONES,
-  RETREAT_RESIDENCIES,
-} from '../data/vanvitaData';
+  getBrowserTimeZone,
+  getTimeZoneDisplayName,
+  getZonedParts,
+  zonedTimeToUtcMs,
+} from '../lib/availabilityTimezone';
+import { buildBookingIcs, downloadBookingIcs } from '../lib/bookingIcs';
+import {
+  formatWhatsAppNumber,
+  PHONE_COUNTRIES,
+  validateWhatsAppNumber,
+} from '../lib/phoneCountries';
+import { formatUserTime } from '../lib/userTime';
 import {
   ConciergeDraft,
   InquiryType,
   SavedInquiry,
-  TimezoneOption,
 } from '../types/vanvita';
 import { RevealOnScroll, SectionEntrance } from './RevealOnScroll';
+import { VanvitaLogo } from './VanvitaLogo';
 
 interface ConsultationConciergeProps {
   draft: ConciergeDraft;
@@ -34,43 +44,130 @@ interface ConsultationConciergeProps {
   onOpenInquiries: () => void;
 }
 
-function getDeviceTimezone(): TimezoneOption {
-  try {
-    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const cityLabel = detected.split('/').pop()?.replace(/_/g, ' ') || 'Device Time';
-    return {
-      id: 'device',
-      city: cityLabel,
-      regionLabel: 'Synced to device',
-      iana: detected,
-    };
-  } catch {
-    return GLOBAL_TIMEZONES[0];
-  }
+interface Slot {
+  startsAt: string;
+  endsAt: string;
 }
 
-function buildUpcomingDates(daysCount = 7): Date[] {
-  const dates: Date[] = [];
-  const start = new Date();
-  start.setUTCHours(0, 0, 0, 0);
-  for (let i = 1; i <= daysCount; i++) {
-    const d = new Date(start);
-    d.setUTCDate(start.getUTCDate() + i);
-    dates.push(d);
-  }
-  return dates;
+interface ConfirmationDetails {
+  inquiry: SavedInquiry;
+  endsAt: string;
+  joinUrl: string | null;
 }
 
-function formatInTimezone(
-  date: Date,
-  iana: string,
-  options: Intl.DateTimeFormatOptions
-): string {
-  try {
-    return new Intl.DateTimeFormat('en-US', { ...options, timeZone: iana }).format(date);
-  } catch {
-    return date.toUTCString();
-  }
+type BookingStep = 1 | 2 | 3;
+type TimeWindow = 'midnight' | 'morning' | 'afternoon' | 'evening';
+
+const SUPPORT_OPTIONS: Array<{
+  id: InquiryType;
+  label: string;
+  duration: string;
+  description: string;
+}> = [
+  {
+    id: 'free-intro',
+    label: 'Free Intro',
+    duration: '25 min',
+    description: 'A complimentary first conversation to understand your goals.',
+  },
+  {
+    id: 'consultation',
+    label: '1-on-1',
+    duration: '50 min',
+    description: 'A private wellbeing session with your chosen expert.',
+  },
+  {
+    id: 'herway-pilot',
+    label: 'HerWAY',
+    duration: '45 min',
+    description: 'Gentle postpartum support in the supervised HerWAY pilot.',
+  },
+];
+
+const TIME_WINDOWS: Array<{ id: TimeWindow; label: string; hint: string }> = [
+  { id: 'midnight', label: 'Midnight', hint: '12:00 AM – 4:59 AM' },
+  { id: 'morning', label: 'Morning', hint: '5:00 AM – 11:59 AM' },
+  { id: 'afternoon', label: 'Afternoon', hint: '12:00 PM – 4:59 PM' },
+  { id: 'evening', label: 'Evening', hint: '5:00 PM – 11:59 PM' },
+];
+
+const STEPS: Array<{ id: BookingStep; label: string }> = [
+  { id: 1, label: 'Service & expert' },
+  { id: 2, label: 'Date & time' },
+  { id: 3, label: 'Details & confirm' },
+];
+
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FIELD_CLASS =
+  'w-full px-5 py-3 text-[14px] text-[#3B2314] bg-white border rounded-full focus:outline-none placeholder:text-[#5C463C]';
+const LABEL_CLASS = 'block text-[13px] font-medium text-[#3B2314] mb-2';
+
+function addDays(isoDate: string, days: number) {
+  const date = new Date(`${isoDate}T12:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function monthLabel(year: number, month: number) {
+  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('en-GB', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function weekdayMondayIndex(isoDate: string) {
+  const utcDay = new Date(`${isoDate}T12:00:00.000Z`).getUTCDay();
+  return (utcDay + 6) % 7;
+}
+
+function daysInMonth(year: number, month: number) {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+function pad(value: number) {
+  return String(value).padStart(2, '0');
+}
+
+function toSessionTypeId(inquiryType: InquiryType) {
+  if (inquiryType === 'consultation') return 'consultation';
+  if (inquiryType === 'herway-pilot') return 'herway-pilot';
+  return 'free-intro';
+}
+
+function localDayBounds(isoDate: string, timeZone: string) {
+  const start = new Date(zonedTimeToUtcMs(isoDate, '00:00', timeZone));
+  const end = new Date(zonedTimeToUtcMs(addDays(isoDate, 1), '00:00', timeZone));
+  return { start: start.toISOString(), end: end.toISOString() };
+}
+
+function slotWindow(startsAt: string, timeZone: string): TimeWindow {
+  const hour = Number(getZonedParts(new Date(startsAt), timeZone).time.slice(0, 2));
+  if (hour < 5) return 'midnight';
+  if (hour < 12) return 'morning';
+  if (hour < 17) return 'afternoon';
+  return 'evening';
+}
+
+function selectedDateSummary(isoDate: string) {
+  return new Date(`${isoDate}T12:00:00.000Z`).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p className="mt-1.5 flex items-center gap-1.5 text-[12px] text-[#752D43]">
+      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+      <span>{message}</span>
+    </p>
+  );
 }
 
 export function ConsultationConcierge({
@@ -83,49 +180,46 @@ export function ConsultationConcierge({
   const {
     cms: { specialists },
   } = useVanvitaCms();
-  const deviceTz = useMemo(() => getDeviceTimezone(), []);
-  const timezoneOptions = useMemo(() => {
-    const hasDevice = GLOBAL_TIMEZONES.some((tz) => tz.iana === deviceTz.iana);
-    return hasDevice ? [deviceTz, ...GLOBAL_TIMEZONES.filter((tz) => tz.iana !== deviceTz.iana)] : [deviceTz, ...GLOBAL_TIMEZONES];
-  }, [deviceTz]);
 
-  const upcomingDates = useMemo(() => buildUpcomingDates(7), []);
+  const timezoneIana = useMemo(() => getBrowserTimeZone(), []);
+  const timezoneLabel = useMemo(() => getTimeZoneDisplayName(timezoneIana), [timezoneIana]);
 
-  const [selectedTz, setSelectedTz] = useState<TimezoneOption>(deviceTz);
-  const [showTzSwitcher, setShowTzSwitcher] = useState(false);
+  const todayIso = useMemo(() => getZonedParts(new Date(), timezoneIana).date, [timezoneIana]);
+  const firstBookableDate = useMemo(() => addDays(todayIso, 1), [todayIso]);
+
   const [nowClock, setNowClock] = useState<Date>(() => new Date());
-  const [inquiryType, setInquiryType] = useState<InquiryType>(draft.inquiryType);
-  const [selectedDisciplineId, setSelectedDisciplineId] = useState<string>(
-    draft.disciplineId || COACHING_DISCIPLINES[0].id
+  const [step, setStep] = useState<BookingStep>(draft.reschedulingInquiryId ? 2 : 1);
+  const [inquiryType, setInquiryType] = useState<InquiryType>(
+    draft.inquiryType === 'consultation' || draft.inquiryType === 'herway-pilot'
+      ? draft.inquiryType
+      : 'free-intro',
   );
   const [selectedMasterId, setSelectedMasterId] = useState<string>(
-    draft.masterId || specialists[0]?.id || 'ananya-deshmukh'
+    draft.masterId || specialists[0]?.id || '',
   );
-  const [selectedRetreatId, setSelectedRetreatId] = useState<string>(
-    draft.retreatId || RETREAT_RESIDENCIES[0].id
-  );
-  const [selectedSuiteId, setSelectedSuiteId] = useState<string>(
-    draft.suiteId || RETREAT_RESIDENCIES[0].suites[0].id
-  );
-  const [selectedBusinessProgramId, setSelectedBusinessProgramId] = useState<string>(
-    draft.businessProgramId || BUSINESS_PROGRAMS[0].id
-  );
-  const [selectedDateIso, setSelectedDateIso] = useState<string>(
-    upcomingDates[0].toISOString().slice(0, 10)
-  );
-  const [selectedSlotUtcIso, setSelectedSlotUtcIso] = useState<string>('');
-  const [selectedProgramFocus, setSelectedProgramFocus] = useState<string>(
-    'Live Group Sessions (Yoga, Meditation & Breathwork)'
-  );
-  const [herWayStage, setHerWayStage] = useState<string>(
-    '0–3 Months Postpartum (Gentle Breath & Rest)'
-  );
-
-  const [clientName, setClientName] = useState('');
+  const [viewYear, setViewYear] = useState(() => Number(firstBookableDate.slice(0, 4)));
+  const [viewMonth, setViewMonth] = useState(() => Number(firstBookableDate.slice(5, 7)));
+  const [selectedDateIso, setSelectedDateIso] = useState(firstBookableDate);
+  const [slots, setSlots] = useState<Slot[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [timeWindow, setTimeWindow] = useState<TimeWindow>('morning');
+  const [selectedSlotUtcIso, setSelectedSlotUtcIso] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [dob, setDob] = useState('');
   const [clientEmail, setClientEmail] = useState('');
+  const [phoneCountryIso, setPhoneCountryIso] = useState('IN');
+  const [clientPhone, setClientPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [recentConfirmation, setRecentConfirmation] = useState<SavedInquiry | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [recentConfirmation, setRecentConfirmation] = useState<ConfirmationDetails | null>(null);
+  const [slotsVersion, setSlotsVersion] = useState(0);
+
+  const sessionTypeId = toSessionTypeId(inquiryType);
+  const selectedService = SUPPORT_OPTIONS.find((option) => option.id === inquiryType) ?? SUPPORT_OPTIONS[0];
+  const phoneCountry = PHONE_COUNTRIES.find((country) => country.iso === phoneCountryIso) ?? PHONE_COUNTRIES[0];
 
   useEffect(() => {
     const interval = window.setInterval(() => setNowClock(new Date()), 30000);
@@ -133,669 +227,945 @@ export function ConsultationConcierge({
   }, []);
 
   useEffect(() => {
-    setInquiryType(draft.inquiryType);
-    if (draft.disciplineId) setSelectedDisciplineId(draft.disciplineId);
+    const nextType =
+      draft.inquiryType === 'consultation' || draft.inquiryType === 'herway-pilot'
+        ? draft.inquiryType
+        : 'free-intro';
+    setInquiryType(nextType);
     if (draft.masterId) setSelectedMasterId(draft.masterId);
-    if (draft.retreatId) {
-      setSelectedRetreatId(draft.retreatId);
-      const ret = RETREAT_RESIDENCIES.find((r) => r.id === draft.retreatId);
-      if (draft.suiteId) {
-        setSelectedSuiteId(draft.suiteId);
-      } else if (ret) {
-        setSelectedSuiteId(ret.suites[0].id);
-      }
-    }
-    if (draft.businessProgramId) {
-      setSelectedBusinessProgramId(draft.businessProgramId);
-    }
-    if (draft.prefilledNotes !== undefined) {
-      setNotes(draft.prefilledNotes);
-    }
-    if (draft.contextLabel || draft.reschedulingInquiryId) {
+    if (draft.prefilledNotes !== undefined) setNotes(draft.prefilledNotes);
+    const isFreshBookingIntent = Boolean(
+      draft.reschedulingInquiryId ||
+        draft.contextLabel ||
+        draft.masterId ||
+        draft.prefilledNotes,
+    );
+    if (isFreshBookingIntent) {
       setRecentConfirmation(null);
+      setStep(draft.reschedulingInquiryId ? 2 : 1);
     }
   }, [draft]);
 
-  const activeRetreat =
-    RETREAT_RESIDENCIES.find((r) => r.id === selectedRetreatId) || RETREAT_RESIDENCIES[0];
-
-  const bookedSlotsSet = useMemo(() => {
-    return new Set(
-      savedInquiries
-        .filter(
-          (inq) =>
-            inq.status === 'confirmed' && inq.id !== draft.reschedulingInquiryId
-        )
-        .map((inq) => inq.slotUtcIso)
-    );
-  }, [savedInquiries, draft.reschedulingInquiryId]);
-
-  const timeSlotsForDay = useMemo(() => {
-    const [year, month, day] = selectedDateIso.split('-').map(Number);
-    return CONSULTATION_UTC_HOURS.map((utcHour) => {
-      const slotDate = new Date(Date.UTC(year, month - 1, day, utcHour, 0, 0));
-      const utcIso = slotDate.toISOString();
-      const localLabel = formatInTimezone(slotDate, selectedTz.iana, {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-      });
-      return {
-        utcIso,
-        localLabel,
-        isBooked: bookedSlotsSet.has(utcIso),
-      };
-    });
-  }, [selectedDateIso, selectedTz.iana, bookedSlotsSet]);
+  useEffect(() => {
+    if (!selectedMasterId && specialists[0]?.id) {
+      setSelectedMasterId(specialists[0].id);
+    }
+  }, [selectedMasterId, specialists]);
 
   useEffect(() => {
-    const stillValid = timeSlotsForDay.some(
-      (s) => s.utcIso === selectedSlotUtcIso && !s.isBooked
-    );
-    if (!stillValid) {
-      const firstOpen = timeSlotsForDay.find((s) => !s.isBooked);
-      setSelectedSlotUtcIso(firstOpen ? firstOpen.utcIso : '');
-    }
-  }, [timeSlotsForDay, selectedSlotUtcIso]);
+    let cancelled = false;
 
-  const liveLocalClock = formatInTimezone(nowClock, selectedTz.iana, {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-    timeZoneName: 'short',
+    async function loadSlots() {
+      if (!selectedMasterId || !selectedDateIso) {
+        setSlots([]);
+        return;
+      }
+
+      setLoadingSlots(true);
+      try {
+        const { start, end } = localDayBounds(selectedDateIso, timezoneIana);
+        const params = new URLSearchParams({
+          sessionType: sessionTypeId,
+          start,
+          end,
+          teacher: selectedMasterId,
+        });
+        const res = await fetch(`/api/slots?${params}`);
+        const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        const nextSlots = ((data.slots ?? []) as Slot[]).filter(
+          (slot) => getZonedParts(new Date(slot.startsAt), timezoneIana).date === selectedDateIso,
+        );
+        setSlots(nextSlots);
+        setSelectedSlotUtcIso((current) =>
+          nextSlots.some((slot) => slot.startsAt === current) ? current : '',
+        );
+        const availableWindows = TIME_WINDOWS.filter((windowOption) =>
+          nextSlots.some((slot) => slotWindow(slot.startsAt, timezoneIana) === windowOption.id),
+        );
+        setTimeWindow((current) =>
+          availableWindows.some((windowOption) => windowOption.id === current)
+            ? current
+            : availableWindows[0]?.id ?? 'morning',
+        );
+      } catch {
+        if (!cancelled) {
+          setSlots([]);
+          setSelectedSlotUtcIso('');
+        }
+      } finally {
+        if (!cancelled) setLoadingSlots(false);
+      }
+    }
+
+    loadSlots();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedDateIso, selectedMasterId, sessionTypeId, timezoneIana, slotsVersion]);
+
+  const calendarDays = useMemo(() => {
+    const firstIso = `${viewYear}-${pad(viewMonth)}-01`;
+    const leading = weekdayMondayIndex(firstIso);
+    const total = daysInMonth(viewYear, viewMonth);
+    const cells: Array<{ iso: string | null }> = [];
+    for (let i = 0; i < leading; i += 1) cells.push({ iso: null });
+    for (let day = 1; day <= total; day += 1) {
+      cells.push({ iso: `${viewYear}-${pad(viewMonth)}-${pad(day)}` });
+    }
+    while (cells.length % 7 !== 0) cells.push({ iso: null });
+    return cells;
+  }, [viewYear, viewMonth]);
+
+  const visibleSlots = useMemo(
+    () => slots.filter((slot) => slotWindow(slot.startsAt, timezoneIana) === timeWindow),
+    [slots, timeWindow, timezoneIana],
+  );
+
+  const canGoPrevMonth = `${viewYear}-${pad(viewMonth)}` > todayIso.slice(0, 7);
+  const liveLocalClock = formatUserTime(nowClock, {
+    variant: 'time',
+    timeZone: timezoneIana,
+    showZone: true,
   });
-
   const activeInquiryCount = savedInquiries.filter((i) => i.status === 'confirmed').length;
+  const selectedTeacher = specialists.find((teacher) => teacher.id === selectedMasterId);
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  function shiftMonth(delta: number) {
+    const next = new Date(Date.UTC(viewYear, viewMonth - 1 + delta, 1));
+    setViewYear(next.getUTCFullYear());
+    setViewMonth(next.getUTCMonth() + 1);
+  }
+
+  function clearError(key: string) {
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: '' }));
+  }
+
+  function validateStep(target: BookingStep) {
     const nextErrors: Record<string, string> = {};
+    if (target >= 1 && !selectedMasterId) nextErrors.teacher = 'Please choose a teacher.';
+    if (target >= 2) {
+      if (!selectedDateIso || selectedDateIso <= todayIso) {
+        nextErrors.slot = 'Please choose a date after today.';
+      } else if (!selectedSlotUtcIso) {
+        nextErrors.slot = 'Please select an available time slot.';
+      }
+    }
+    if (target >= 3) {
+      if (!firstName.trim()) nextErrors.firstName = 'Please enter your first name.';
+      if (!lastName.trim()) nextErrors.lastName = 'Please enter your last name.';
+      if (!dob) nextErrors.dob = 'Please enter your date of birth.';
+      else if (dob >= todayIso) nextErrors.dob = 'Please enter a valid date of birth.';
+      if (!EMAIL_REGEX.test(clientEmail.trim())) {
+        nextErrors.clientEmail = 'Email format is incorrect.';
+      }
+      const phoneError = validateWhatsAppNumber(phoneCountry, clientPhone);
+      if (phoneError) nextErrors.clientPhone = phoneError;
+    }
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  }
 
-    if (!clientName.trim() || clientName.trim().length < 2) {
-      nextErrors.clientName = 'Please enter your name.';
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(clientEmail.trim())) {
-      nextErrors.clientEmail = 'Please enter a valid email address.';
-    }
-    if (!selectedSlotUtcIso) {
-      nextErrors.slot = 'Please pick an open time slot.';
-    }
+  function goNext() {
+    if (!validateStep(step)) return;
+    setStep((current) => (current === 3 ? 3 : ((current + 1) as BookingStep)));
+  }
 
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (step < 3) {
+      goNext();
       return;
     }
+    if (!validateStep(3)) return;
 
-    setErrors({});
-    const slotDate = new Date(selectedSlotUtcIso);
-    const formattedLocalDate = formatInTimezone(slotDate, selectedTz.iana, {
-      weekday: 'long',
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
-    const formattedLocalTime = formatInTimezone(slotDate, selectedTz.iana, {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-      timeZoneName: 'short',
-    });
+    setSubmitError('');
+    setSubmitting(true);
 
-    const discipline = COACHING_DISCIPLINES.find((d) => d.id === selectedDisciplineId);
-    const master = specialists.find((m) => m.id === selectedMasterId);
-    const suite = activeRetreat.suites.find((s) => s.id === selectedSuiteId);
-    const businessProgram = BUSINESS_PROGRAMS.find((b) => b.id === selectedBusinessProgramId);
+    try {
+      const formattedPhone = formatWhatsAppNumber(phoneCountry, clientPhone);
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionTypeId,
+          startsAt: selectedSlotUtcIso,
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          clientEmail: clientEmail.trim(),
+          clientPhone: formattedPhone,
+          clientDob: dob,
+          timezoneIana,
+          timezoneCity: timezoneLabel,
+          notes: notes.trim() || undefined,
+          contextLabel: draft.contextLabel,
+          preferredTeacherSlug: selectedMasterId,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSubmitError((data as { message?: string }).message ?? 'Booking failed. Please try again.');
+        if (res.status === 409) {
+          setSelectedSlotUtcIso('');
+          setStep(2);
+        }
+        return;
+      }
 
-    const subjectTitle =
-      inquiryType === 'free-intro'
-        ? `Free Intro Session — ${selectedProgramFocus}`
-        : inquiryType === 'herway-pilot'
-          ? `HerWAY Supervised Pilot (${herWayStage})`
-          : inquiryType === 'retreat-hold'
-            ? activeRetreat.title
-            : inquiryType === 'business-program'
-              ? businessProgram?.title || 'Corporate Burnout & Retreat Briefing'
-              : discipline?.title || 'One-to-One Wellbeing Coaching';
+      const slotDate = new Date(selectedSlotUtcIso);
+      const formattedLocalDate = formatUserTime(slotDate, {
+        variant: 'dateWeekday',
+        timeZone: timezoneIana,
+      });
+      const formattedLocalTime = formatUserTime(slotDate, {
+        variant: 'time',
+        timeZone: timezoneIana,
+        showZone: true,
+      });
 
-    const referenceCode = `VV-${Math.floor(1000 + Math.random() * 9000)}`;
-    const newInquiry: SavedInquiry = {
-      id: draft.reschedulingInquiryId || `inq-${Date.now()}`,
-      referenceCode,
-      inquiryType,
-      clientName: clientName.trim(),
-      clientEmail: clientEmail.trim(),
-      timezoneIana: selectedTz.iana,
-      timezoneCity: selectedTz.city,
-      dateIso: selectedDateIso,
-      slotUtcIso: selectedSlotUtcIso,
-      formattedLocalDate,
-      formattedLocalTime,
-      subjectTitle,
-      preferredMasterName: master?.name || 'Any Available VANVITA Teacher',
-      suiteName: inquiryType === 'retreat-hold' ? suite?.name : undefined,
-      notes: notes.trim(),
-      status: 'confirmed',
-      createdAtIso: new Date().toISOString(),
-    };
+      const subjectTitle =
+        inquiryType === 'free-intro'
+          ? 'Free Intro Session'
+          : inquiryType === 'herway-pilot'
+            ? 'HerWAY Session'
+            : 'One-to-One Wellbeing Coaching';
 
-    onSubmitInquiry(newInquiry, draft.reschedulingInquiryId);
-    setRecentConfirmation(newInquiry);
-    setClientName('');
-    setClientEmail('');
-    setNotes('');
+      const newInquiry: SavedInquiry = {
+        id: draft.reschedulingInquiryId || `inq-${Date.now()}`,
+        referenceCode: (data as { referenceCode: string }).referenceCode,
+        inquiryType,
+        clientName: `${firstName.trim()} ${lastName.trim()}`,
+        clientEmail: clientEmail.trim(),
+        timezoneIana,
+        timezoneCity: timezoneLabel,
+        dateIso: selectedDateIso,
+        slotUtcIso: selectedSlotUtcIso,
+        formattedLocalDate,
+        formattedLocalTime,
+        subjectTitle,
+        preferredMasterName: selectedTeacher?.name || 'VANVITA Teacher',
+        notes: notes.trim(),
+        status: 'confirmed',
+        createdAtIso: new Date().toISOString(),
+      };
+
+      onSubmitInquiry(newInquiry, draft.reschedulingInquiryId);
+      setRecentConfirmation({
+        inquiry: newInquiry,
+        endsAt: (data as { endsAt?: string }).endsAt || selectedSlotUtcIso,
+        joinUrl: (data as { joinUrl?: string | null }).joinUrl ?? null,
+      });
+      setSlotsVersion((value) => value + 1);
+      setFirstName('');
+      setLastName('');
+      setDob('');
+      setClientEmail('');
+      setClientPhone('');
+      setNotes('');
+      setSelectedSlotUtcIso('');
+      setStep(1);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const getConfirmationHeading = (type: InquiryType) => {
+    switch (type) {
+      case 'free-intro':
+        return 'Free Intro Session Confirmed';
+      case 'herway-pilot':
+        return 'HerWAY Session Confirmed';
+      default:
+        return 'One-to-One Session Confirmed';
+    }
   };
 
   const getSubmitLabel = () => {
-    if (draft.reschedulingInquiryId) return 'Confirm New Time';
+    if (draft.reschedulingInquiryId) return 'Confirm Updated Time';
     switch (inquiryType) {
       case 'free-intro':
-        return 'Confirm Free Intro';
+        return 'Book Free Intro Session';
       case 'herway-pilot':
-        return 'Request HerWAY Intro';
-      case 'business-program':
-        return 'Request Team Briefing';
-      case 'retreat-hold':
-        return 'Request Retreat Info';
+        return 'Request HerWAY Session';
       default:
-        return 'Book 1-on-1 Session';
+        return 'Confirm 1-on-1 Intake';
     }
   };
 
+  const reassurance =
+    inquiryType === 'free-intro'
+      ? `${selectedService.duration} session, no payment, confirmation by email and WhatsApp-ready details.`
+      : `${selectedService.duration} session. Confirmation is sent by email, with a calendar invite ready to save.`;
+
+  const primaryCtaLabel =
+    step < 3 ? 'Continue' : submitting ? 'Booking…' : getSubmitLabel();
+
+  function downloadInvite() {
+    if (!recentConfirmation) return;
+    const ics = buildBookingIcs({
+      uid: recentConfirmation.inquiry.referenceCode,
+      title: `VANVITA – ${recentConfirmation.inquiry.subjectTitle}`,
+      description: `Your session with ${recentConfirmation.inquiry.preferredMasterName}. Reference ${recentConfirmation.inquiry.referenceCode}.`,
+      startsAt: recentConfirmation.inquiry.slotUtcIso,
+      endsAt: recentConfirmation.endsAt,
+      location: recentConfirmation.joinUrl ?? 'Online',
+    });
+    downloadBookingIcs(`${recentConfirmation.inquiry.referenceCode}.ics`, ics);
+  }
+
+  const whatsappHref = recentConfirmation
+    ? `https://wa.me/?text=${encodeURIComponent(
+        `VANVITA booking confirmed\n${recentConfirmation.inquiry.subjectTitle}\n${recentConfirmation.inquiry.formattedLocalDate} at ${recentConfirmation.inquiry.formattedLocalTime}\nReference: ${recentConfirmation.inquiry.referenceCode}\nGuide: ${recentConfirmation.inquiry.preferredMasterName}`,
+      )}`
+    : '';
+
   return (
-    <SectionEntrance id="concierge" className="relative pt-24 pb-16 lg:py-24 overflow-hidden">
+    <SectionEntrance id="concierge" className="relative py-20 lg:py-28 overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-10 left-1/4 w-[420px] h-[420px] rounded-full bg-[#752D43]/10 blur-[110px] animate-blob-slow"
+        className="pointer-events-none absolute top-10 left-1/4 w-[460px] h-[460px] rounded-full bg-[#752D43]/11 blur-[115px] animate-blob-slow"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-1/4 w-[420px] h-[420px] rounded-full bg-[#F5EAE8]/75 blur-[105px] animate-blob-slow-reverse"
+        className="pointer-events-none absolute bottom-0 right-1/4 w-[460px] h-[460px] rounded-full bg-[#F5EAE8]/75 blur-[110px] animate-blob-slow-reverse"
       />
 
-      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6">
+      <div className="relative z-10 max-w-3xl mx-auto px-6 pb-28 lg:pb-0">
         <RevealOnScroll>
-          <div className="text-center max-w-xl mx-auto mb-8">
-            <p className="text-[12.5px] font-medium text-[#752D43] mb-2">
-              Quick Session Booking
+          <div className="max-w-2xl mx-auto text-center mb-12">
+            <div
+              aria-hidden="true"
+              className="w-16 h-16 rounded-2xl bg-[#51372E] border border-[#DC7188]/35 flex items-center justify-center mx-auto mb-6 soft-card-shadow"
+            >
+              <VanvitaLogo size={36} inverted />
+            </div>
+
+            <p className="text-[14px] font-medium text-[#752D43] mb-3">
+              Contact &amp; Booking Desk
             </p>
-            <h2 className="font-serif text-[32px] sm:text-[46px] font-normal leading-[1.08] tracking-[-0.02em] text-[#3B2314] mb-3">
-              Book on{' '}
-              <span className="font-cursive text-[46px] sm:text-[62px] text-[#752D43] font-normal leading-none">
+            <h2 className="text-[38px] md:text-[54px] font-normal leading-[1.08] tracking-[-0.025em] text-[#3B2314] mb-4">
+              Your wellness, guided on{' '}
+              <span className="font-cursive text-[52px] md:text-[68px] text-[#752D43] font-normal leading-none">
                 your
               </span>{' '}
-              device clock.
+              time.
             </h2>
-            <p className="text-[14.5px] leading-[1.6] text-[#6E5343]">
-              All open times adjust automatically to your current device time—just pick a day, tap a time, and confirm.
+            <p className="text-[15px] leading-[1.65] text-[#5C463C] max-w-xl mx-auto">
+              Choose a date and time that works for you. Session times are shown in your local clock.
             </p>
 
-            {/* Clean Device Time Pill + Optional Switch */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 text-[12px] sm:text-[12.5px]">
-              <span className="inline-flex flex-wrap items-center justify-center gap-1.5 bg-white px-3.5 py-2 rounded-full border border-[#D8CEC4] text-[#3B2314]">
-                <Clock className="w-3.5 h-3.5 text-[#752D43] shrink-0" />
-                <span className="whitespace-nowrap">Device time:</span>
-                <strong className="tabular-nums-mono font-medium whitespace-nowrap">{liveLocalClock}</strong>
-                <button
-                  type="button"
-                  onClick={() => setShowTzSwitcher((prev) => !prev)}
-                  className="ml-1 inline-flex items-center gap-1 text-[#752D43] hover:underline font-medium cursor-pointer whitespace-nowrap"
-                >
-                  <SlidersHorizontal className="w-3 h-3" />
-                  <span>{showTzSwitcher ? 'Hide' : 'Change'}</span>
-                </button>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-[13px] text-[#5C463C]">
+              <span className="inline-flex items-center gap-2 bg-white/90 px-4 py-2 rounded-full border border-[#D8CEC4]">
+                <Globe className="w-4 h-4 text-[#752D43]" />
+                <span>{timezoneLabel}:</span>
+                <span className="tabular-nums-mono text-[#3B2314] font-medium">
+                  {liveLocalClock}
+                </span>
               </span>
 
               {activeInquiryCount > 0 && (
                 <button
                   type="button"
                   onClick={onOpenInquiries}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 font-medium text-[#752D43] bg-[#FBF0F2] border border-[#752D43]/25 hover:border-[#752D43] rounded-full transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium text-[#3B2314] bg-white border border-[#752D43]/30 hover:border-[#752D43] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <CalendarCheck2 className="w-3.5 h-3.5" />
+                  <CalendarCheck2 className="w-4 h-4 text-[#752D43]" />
                   <span>
                     My Bookings (<span className="tabular-nums-mono">{activeInquiryCount}</span>)
                   </span>
                 </button>
               )}
             </div>
-
-            {showTzSwitcher && (
-              <div className="mt-3 max-w-xs mx-auto">
-                <select
-                  aria-label="Select custom timezone"
-                  value={selectedTz.iana}
-                  onChange={(e) => {
-                    const next = timezoneOptions.find((tz) => tz.iana === e.target.value);
-                    if (next) setSelectedTz(next);
-                  }}
-                  className="w-full px-4 py-2 text-[13px] text-[#3B2314] bg-white border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none"
-                >
-                  {timezoneOptions.map((tz) => (
-                    <option key={tz.iana} value={tz.iana}>
-                      {tz.city} ({tz.iana})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
           </div>
         </RevealOnScroll>
 
-        <RevealOnScroll delay={0.08}>
-          <div className="bg-white/95 backdrop-blur-md border border-[#D8CEC4] rounded-[2rem] sm:rounded-[2.5rem] soft-card-shadow p-5 sm:p-8 lg:p-10">
+        <RevealOnScroll delay={0.1}>
+          <div className="bg-white/95 backdrop-blur-md border border-[#D8CEC4] rounded-[2.5rem] ember-card-shadow p-6 md:p-10">
             {draft.contextLabel && (
-              <div className="mb-6 px-4 py-2.5 bg-[#FBF0F2] border border-[#752D43]/20 rounded-full flex items-center justify-between gap-3 text-[12.5px]">
+              <div className="mb-8 px-5 py-3.5 bg-[#FBF0F2] border border-[#752D43]/20 rounded-full flex items-center justify-between gap-4 text-[13px]">
                 <div className="truncate">
-                  <span className="text-[#5A1E31] mr-1.5 font-medium">Selected plan:</span>
-                  <span className="font-semibold text-[#3B2314]">{draft.contextLabel}</span>
+                  <span className="text-[#5A1E31] mr-2 font-medium">Selected pathway:</span>
+                  <span className="font-medium text-[#3B2314]">{draft.contextLabel}</span>
                 </div>
                 <button
                   type="button"
                   onClick={onClearDraftContext}
                   aria-label="Clear pre-filled selection"
-                  className="inline-flex items-center gap-1 text-[#752D43] hover:text-[#3B2314] cursor-pointer shrink-0 font-medium"
+                  className="inline-flex items-center gap-1 text-[#5A1E31] hover:text-[#3B2314] cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-4 h-4" />
                   <span>Clear</span>
                 </button>
               </div>
             )}
 
-            {recentConfirmation && (
+            {recentConfirmation ? (
               <div
                 role="status"
-                className="mb-7 p-5 sm:p-6 bg-[#2A170C] text-[#FAF6F3] rounded-2xl border border-[#752D43]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="p-6 bg-[#51372E] text-[#F2EAE5] rounded-[2rem] border border-[#752D43]/35 space-y-5"
               >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-[12.5px] text-[#FF9EBA]">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 text-[13px] text-[#F2EAE5]">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>Session Confirmed</span>
+                    <span>{getConfirmationHeading(recentConfirmation.inquiry.inquiryType)}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="tabular-nums-mono">{recentConfirmation.referenceCode}</span>
+                    <span className="tabular-nums-mono">{recentConfirmation.inquiry.referenceCode}</span>
                   </div>
-                  <p className="text-[18px] sm:text-[20px] font-medium leading-snug">
-                    {recentConfirmation.subjectTitle}
+                  <p className="text-[22px] font-medium leading-snug">
+                    {recentConfirmation.inquiry.subjectTitle}
                   </p>
-                  <p className="text-[13px] text-[#F2EAE5]/85">
-                    {recentConfirmation.formattedLocalDate} at{' '}
-                    <span className="tabular-nums-mono font-medium">
-                      {recentConfirmation.formattedLocalTime}
-                    </span>{' '}
-                    · Sent to {recentConfirmation.clientEmail}
+                  <p className="text-[13px] text-[#F2EAE5]">
+                    <UserTime value={recentConfirmation.inquiry.slotUtcIso} variant="dateWeekday" /> at{' '}
+                    <UserTime
+                      className="tabular-nums-mono"
+                      value={recentConfirmation.inquiry.slotUtcIso}
+                      variant="time"
+                      showZone
+                    />{' '}
+                    · Sent to {recentConfirmation.inquiry.clientEmail}
                   </p>
+                  <p className="text-[13px] text-[#F2EAE5]">
+                    Save this session to your calendar, or share the confirmation on WhatsApp.
+                  </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button
+                    type="button"
+                    onClick={downloadInvite}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 text-[13px] font-medium bg-[#752D43] text-[#F2EAE5] hover:bg-[#5A1E31] rounded-full transition-colors cursor-pointer"
+                  >
+                    <CalendarPlus className="w-4 h-4" />
+                    Add to calendar
+                  </button>
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 text-[13px] font-medium bg-white text-[#3B2314] hover:bg-[#F2EAE5] rounded-full transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    Share on WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    onClick={onOpenInquiries}
+                    className="inline-flex items-center justify-center px-5 py-3 text-[13px] font-medium border border-[#F2EAE5]/40 text-[#F2EAE5] hover:bg-white/10 rounded-full transition-colors cursor-pointer"
+                  >
+                    Manage Bookings
+                  </button>
                 </div>
 
                 <button
                   type="button"
-                  onClick={onOpenInquiries}
-                  className="px-5 py-2.5 text-[13px] font-medium bg-[#752D43] text-white hover:bg-[#5A1E31] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-center"
+                  onClick={() => {
+                    setRecentConfirmation(null);
+                    setStep(1);
+                  }}
+                  className="text-[13px] font-medium text-[#F2EAE5] underline underline-offset-4 cursor-pointer"
                 >
-                  Manage Bookings
+                  Book another session
                 </button>
               </div>
-            )}
+            ) : null}
 
-            <form onSubmit={handleSubmit} noValidate className="space-y-6 sm:space-y-7">
-              {/* Step 1: Compact Session Type + Guide */}
-              <div className="space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <span className="text-[13px] font-semibold text-[#3B2314]">
-                    1. Session &amp; Teacher
-                  </span>
-                  <div className="grid grid-cols-2 sm:inline-flex gap-1 p-1 bg-[#EAE1DA] rounded-2xl sm:rounded-full">
-                    {(
-                      [
-                        { id: 'free-intro', label: 'Free Intro' },
-                        { id: 'consultation', label: '1-on-1' },
-                        { id: 'herway-pilot', label: 'HerWAY' },
-                        { id: 'business-program', label: 'For Business' },
-                      ] as Array<{ id: InquiryType; label: string }>
-                    ).map((tabOption) => {
-                      const isSelected =
-                        inquiryType === tabOption.id ||
-                        (inquiryType === 'retreat-hold' && tabOption.id === 'business-program');
-                      return (
-                        <button
-                          key={tabOption.id}
-                          type="button"
-                          onClick={() => setInquiryType(tabOption.id)}
-                          className={`relative py-2 px-3.5 text-[12px] sm:text-[12.5px] font-medium rounded-xl sm:rounded-full transition-colors cursor-pointer whitespace-nowrap ${
-                            isSelected
-                              ? 'text-[#FAF6F3]'
-                              : 'text-[#6E5343] hover:text-[#3B2314]'
-                          }`}
-                        >
-                          {isSelected && (
-                            <motion.span
-                              layoutId="conciergePurposePill"
-                              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                              className="absolute inset-0 bg-[#51372E] rounded-xl sm:rounded-full"
-                            />
-                          )}
-                          <span className="relative z-10">{tabOption.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+            {!recentConfirmation ? (
+            <>
+            <div className="mb-8">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <p className="text-[13px] font-medium text-[#3B2314]">
+                  Step {step} of 3
+                </p>
+                <p className="text-[12px] text-[#5C463C]">{STEPS[step - 1].label}</p>
+              </div>
+              <div className="h-1.5 rounded-full bg-[#EAE1DA] overflow-hidden" aria-hidden="true">
+                <div
+                  className={`h-full bg-[#752D43] transition-all ${
+                    step === 1 ? 'w-1/3' : step === 2 ? 'w-2/3' : 'w-full'
+                  }`}
+                />
+              </div>
+              <ol className="mt-3 grid grid-cols-3 gap-2">
+                {STEPS.map((item) => (
+                  <li
+                    key={item.id}
+                    className={`text-[11px] sm:text-[12px] ${
+                      item.id === step ? 'text-[#3B2314] font-medium' : 'text-[#5C463C]'
+                    }`}
+                  >
+                    {item.id}. {item.label}
+                  </li>
+                ))}
+              </ol>
+            </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <form onSubmit={handleSubmit} noValidate>
+              {step === 1 && (
+                <div className="space-y-6">
                   <div>
-                    <label
-                      htmlFor="session-detail-select"
-                      className="block text-[12.5px] font-medium text-[#6E5343] mb-1.5"
-                    >
-                      {inquiryType === 'free-intro'
-                        ? 'Focus'
-                        : inquiryType === 'herway-pilot'
-                          ? 'Postpartum Stage'
-                          : inquiryType === 'consultation'
-                            ? 'Coaching Focus'
-                            : inquiryType === 'business-program'
-                              ? 'Team Option'
-                              : 'Retreat Option'}
-                    </label>
-                    {inquiryType === 'free-intro' ? (
-                      <select
-                        id="session-detail-select"
-                        value={selectedProgramFocus}
-                        onChange={(e) => setSelectedProgramFocus(e.target.value)}
-                        className="w-full px-4 py-2.5 text-[13.5px] text-[#3B2314] bg-[#FAF6F3] border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none"
-                      >
-                        <option value="Live Group Sessions (Yoga, Meditation & Breathwork)">
-                          Live Group Yoga &amp; Breathwork
-                        </option>
-                        <option value="7 / 21 / 30-Day Guided Challenges">
-                          7 / 21 / 30-Day Challenges
-                        </option>
-                        <option value="One-to-One Personal Coaching">
-                          One-to-One Coaching
-                        </option>
-                      </select>
-                    ) : inquiryType === 'herway-pilot' ? (
-                      <select
-                        id="session-detail-select"
-                        value={herWayStage}
-                        onChange={(e) => setHerWayStage(e.target.value)}
-                        className="w-full px-4 py-2.5 text-[13.5px] text-[#3B2314] bg-[#FAF6F3] border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none"
-                      >
-                        <option value="0–3 Months Postpartum (Gentle Breath & Rest)">
-                          0–3 Months Postpartum
-                        </option>
-                        <option value="3–9 Months Postpartum (Mindful Mobility)">
-                          3–9 Months Postpartum
-                        </option>
-                        <option value="9+ Months (Daily Energy & Rhythm)">
-                          9+ Months Postpartum
-                        </option>
-                        <option value="Expecting Mother (Joining Next Cohort)">
-                          Expecting · Next Cohort
-                        </option>
-                      </select>
-                    ) : inquiryType === 'consultation' ? (
-                      <select
-                        id="session-detail-select"
-                        value={selectedDisciplineId}
-                        onChange={(e) => setSelectedDisciplineId(e.target.value)}
-                        className="w-full px-4 py-2.5 text-[13.5px] text-[#3B2314] bg-[#FAF6F3] border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none"
-                      >
-                        {COACHING_DISCIPLINES.map((d) => (
-                          <option key={d.id} value={d.id}>
-                            {d.shortTitle}
-                          </option>
-                        ))}
-                      </select>
-                    ) : inquiryType === 'business-program' ? (
-                      <select
-                        id="session-detail-select"
-                        value={selectedBusinessProgramId}
-                        onChange={(e) => setSelectedBusinessProgramId(e.target.value)}
-                        className="w-full px-4 py-2.5 text-[13.5px] text-[#3B2314] bg-[#FAF6F3] border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none"
-                      >
-                        {BUSINESS_PROGRAMS.map((bp) => (
-                          <option key={bp.id} value={bp.id}>
-                            {bp.title}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <select
-                        id="session-detail-select"
-                        value={selectedRetreatId}
-                        onChange={(e) => {
-                          const nextId = e.target.value;
-                          setSelectedRetreatId(nextId);
-                          const ret = RETREAT_RESIDENCIES.find((r) => r.id === nextId);
-                          if (ret) setSelectedSuiteId(ret.suites[0].id);
-                        }}
-                        className="w-full px-4 py-2.5 text-[13.5px] text-[#3B2314] bg-[#FAF6F3] border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none"
-                      >
-                        {RETREAT_RESIDENCIES.map((r) => (
-                          <option key={r.id} value={r.id}>
-                            {r.title}
-                          </option>
-                        ))}
-                      </select>
-                    )}
+                    <p className={LABEL_CLASS}>How can we support you? *</p>
+                    <div className="grid grid-cols-1 gap-3">
+                      {SUPPORT_OPTIONS.map((option) => {
+                        const isSelected = inquiryType === option.id;
+                        return (
+                          <button
+                            key={option.id}
+                            type="button"
+                            onClick={() => setInquiryType(option.id)}
+                            className={`text-left rounded-[1.5rem] border px-5 py-4 transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'border-[#752D43] bg-[#752D43] text-[#F2EAE5]'
+                                : 'border-[#D8CEC4] bg-white text-[#3B2314] hover:border-[#752D43]/50'
+                            }`}
+                          >
+                            <span className="flex items-center justify-between gap-3">
+                              <span className="text-[15px] font-medium">{option.label}</span>
+                              <span className={`text-[12px] ${isSelected ? 'text-[#F2EAE5]' : 'text-[#5C463C]'}`}>
+                                {option.duration}
+                              </span>
+                            </span>
+                            <span className={`mt-1 block text-[13px] leading-relaxed ${isSelected ? 'text-[#F2EAE5]' : 'text-[#5C463C]'}`}>
+                              {option.description}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="intro-master-select"
-                      className="block text-[12.5px] font-medium text-[#6E5343] mb-1.5"
-                    >
-                      Teacher
+                    <label htmlFor="preferred-teacher" className={LABEL_CLASS}>
+                      Preferred Expert *
                     </label>
                     <select
-                      id="intro-master-select"
+                      id="preferred-teacher"
                       value={selectedMasterId}
-                      onChange={(e) => setSelectedMasterId(e.target.value)}
-                      className="w-full px-4 py-2.5 text-[13.5px] text-[#3B2314] bg-[#FAF6F3] border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none"
+                      onChange={(e) => {
+                        setSelectedMasterId(e.target.value);
+                        clearError('teacher');
+                      }}
+                      className="w-full px-4 py-3 text-[14px] text-[#3B2314] bg-white border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none"
                     >
-                      {specialists.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.name} — {m.role.split('·')[0].trim()}
+                      {specialists.map((teacher) => (
+                        <option key={teacher.id} value={teacher.id}>
+                          {teacher.name} ({teacher.baseCity})
                         </option>
                       ))}
                     </select>
+                    <FieldError message={errors.teacher} />
                   </div>
                 </div>
-              </div>
+              )}
 
-              {/* Step 2: Clean Date Strip + Device-Synced Times */}
-              <div className="pt-5 border-t border-[#E8E0D7] space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-[#3B2314]">
-                    2. Pick a Day &amp; Time
-                  </span>
-                  <span className="text-[12px] text-[#752D43] font-medium">
-                    Shown in your local time
-                  </span>
-                </div>
+              {step === 2 && (
+                <div className="space-y-6">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <p className="text-[13px] font-medium text-[#3B2314]">Choose a date *</p>
+                      <span className="text-[12px] text-[#5C463C]">From tomorrow onwards</span>
+                    </div>
 
-                <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
-                  {upcomingDates.map((dateObj) => {
-                    const iso = dateObj.toISOString().slice(0, 10);
-                    const isSelected = iso === selectedDateIso;
-                    const weekday = formatInTimezone(dateObj, 'UTC', { weekday: 'short' });
-                    const dayNum = formatInTimezone(dateObj, 'UTC', { day: '2-digit' });
-                    const monthShort = formatInTimezone(dateObj, 'UTC', { month: 'short' });
-
-                    return (
-                      <button
-                        key={iso}
-                        type="button"
-                        onClick={() => setSelectedDateIso(iso)}
-                        className={`py-2 px-1 rounded-2xl border text-center transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'border-[#752D43] bg-[#752D43] text-white'
-                            : 'border-[#D8CEC4] bg-[#FAF6F3] text-[#3B2314] hover:bg-[#FBF0F2]'
-                        }`}
-                      >
-                        <span
-                          className={`block text-[10.5px] ${
-                            isSelected ? 'text-white/80' : 'text-[#6E5343]'
-                          }`}
+                    <div className="rounded-[1.5rem] border border-[#D8CEC4] bg-[#F7F1EC] p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <button
+                          type="button"
+                          onClick={() => shiftMonth(-1)}
+                          disabled={!canGoPrevMonth}
+                          aria-label="Previous month"
+                          className="p-2 rounded-full hover:bg-white transition disabled:text-[#5C463C] disabled:cursor-not-allowed"
                         >
-                          {weekday}
-                        </span>
-                        <span className="tabular-nums-mono block text-[15px] font-semibold my-0.5">
-                          {dayNum}
-                        </span>
-                        <span
-                          className={`block text-[10.5px] ${
-                            isSelected ? 'text-[#FF9EBA]' : 'text-[#8A7367]'
-                          }`}
+                          <ChevronLeft className="w-4 h-4 text-[#3B2314]" />
+                        </button>
+                        <p className="text-[14px] font-medium text-[#3B2314]">
+                          {monthLabel(viewYear, viewMonth)}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => shiftMonth(1)}
+                          aria-label="Next month"
+                          className="p-2 rounded-full hover:bg-white transition"
                         >
-                          {monthShort}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                          <ChevronRight className="w-4 h-4 text-[#3B2314]" />
+                        </button>
+                      </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {timeSlotsForDay.map((slot) => {
-                    const isSelected = slot.utcIso === selectedSlotUtcIso;
-                    return (
-                      <button
-                        key={slot.utcIso}
-                        type="button"
-                        disabled={slot.isBooked}
-                        onClick={() => setSelectedSlotUtcIso(slot.utcIso)}
-                        className={`py-2.5 px-3 rounded-xl border text-center transition-colors ${
-                          slot.isBooked
-                            ? 'border-[#D8CEC4] bg-[#EAE1DA]/50 text-[#8A7367] line-through cursor-not-allowed'
-                            : isSelected
-                              ? 'border-[#752D43] bg-[#FBF0F2] text-[#752D43] font-semibold cursor-pointer shadow-xs'
-                              : 'border-[#D8CEC4] bg-[#FAF6F3] text-[#3B2314] hover:border-[#752D43]/50 cursor-pointer'
-                        }`}
-                      >
-                        <span className="tabular-nums-mono text-[13px] whitespace-nowrap">
-                          {slot.isBooked ? 'Booked' : slot.localLabel}
-                        </span>
-                      </button>
-                    );
-                  })}
+                      <div className="grid grid-cols-7 gap-1 mb-1">
+                        {WEEKDAYS.map((day) => (
+                          <span
+                            key={day}
+                            className="text-center text-[11px] font-medium text-[#5C463C] py-1"
+                          >
+                            {day}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-7 gap-1">
+                        {calendarDays.map((cell, index) => {
+                          if (!cell.iso) {
+                            return <span key={`empty-${index}`} className="h-10" />;
+                          }
+                          const disabled = cell.iso <= todayIso;
+                          const selected = cell.iso === selectedDateIso;
+                          return (
+                            <button
+                              key={cell.iso}
+                              type="button"
+                              disabled={disabled}
+                              onClick={() => {
+                                setSelectedDateIso(cell.iso!);
+                                setSelectedSlotUtcIso('');
+                                clearError('slot');
+                              }}
+                              className={`h-10 rounded-xl text-[13px] font-medium transition ${
+                                disabled
+                                  ? 'bg-[#E4D8CE] text-[#5C463C] cursor-not-allowed'
+                                  : selected
+                                    ? 'bg-[#51372E] text-[#F2EAE5] cursor-pointer'
+                                    : 'bg-white text-[#3B2314] border border-[#D8CEC4] hover:border-[#752D43] cursor-pointer'
+                              }`}
+                            >
+                              {Number(cell.iso.slice(8, 10))}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {selectedDateIso ? (
+                      <p className="mt-3 text-[13px] font-medium text-[#3B2314]">
+                        Selected: {selectedDateSummary(selectedDateIso)}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div>
+                    <p className="text-[13px] font-medium text-[#3B2314] mb-1">
+                      Available times *
+                    </p>
+                    <p className="text-[12px] text-[#5C463C] mb-3">{timezoneLabel}</p>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                      {TIME_WINDOWS.map((windowOption) => {
+                        const count = slots.filter(
+                          (slot) => slotWindow(slot.startsAt, timezoneIana) === windowOption.id,
+                        ).length;
+                        const isSelected = timeWindow === windowOption.id;
+                        return (
+                          <button
+                            key={windowOption.id}
+                            type="button"
+                            disabled={count === 0}
+                            onClick={() => {
+                              setTimeWindow(windowOption.id);
+                              setSelectedSlotUtcIso('');
+                            }}
+                            className={`rounded-2xl border px-3 py-2.5 text-left transition-colors ${
+                              count === 0
+                                ? 'border-[#E4D8CE] bg-[#E4D8CE] text-[#5C463C] cursor-not-allowed'
+                                : isSelected
+                                  ? 'border-[#752D43] bg-[#752D43] text-[#F2EAE5] cursor-pointer'
+                                  : 'border-[#D8CEC4] bg-white text-[#3B2314] hover:border-[#752D43] cursor-pointer'
+                            }`}
+                          >
+                            <span className="block text-[13px] font-medium">{windowOption.label}</span>
+                            <span className={`block text-[11px] ${isSelected && count > 0 ? 'text-[#F2EAE5]' : 'text-[#5C463C]'}`}>
+                              {count} {count === 1 ? 'slot' : 'slots'}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {loadingSlots ? (
+                      <p className="text-[13px] text-[#5C463C]">Loading available times…</p>
+                    ) : slots.length === 0 ? (
+                      <p className="text-[13px] text-[#5C463C]">
+                        No open times on this date for {selectedTeacher?.name || 'this teacher'}.
+                        Try another day.
+                      </p>
+                    ) : visibleSlots.length === 0 ? (
+                      <p className="text-[13px] text-[#5C463C]">
+                        No times in this window. Choose another part of the day.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {visibleSlots.map((slot) => {
+                          const isSelected = slot.startsAt === selectedSlotUtcIso;
+                          const label = formatUserTime(slot.startsAt, {
+                            variant: 'time',
+                            timeZone: timezoneIana,
+                          });
+                          return (
+                            <button
+                              key={slot.startsAt}
+                              type="button"
+                              aria-pressed={isSelected}
+                              onClick={() => {
+                                setSelectedSlotUtcIso(slot.startsAt);
+                                clearError('slot');
+                              }}
+                              className={`py-2.5 px-3 rounded-2xl border text-left transition-colors cursor-pointer ${
+                                isSelected
+                                  ? 'border-[#752D43] bg-[#752D43] text-[#F2EAE5]'
+                                  : 'border-[#D8CEC4] bg-white text-[#3B2314] hover:border-[#752D43]'
+                              }`}
+                            >
+                              <span className="tabular-nums-mono block text-[13px] font-medium whitespace-nowrap">
+                                {label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                    <FieldError message={errors.slot} />
+                  </div>
                 </div>
-                {errors.slot && (
-                  <p className="flex items-center gap-1.5 text-[12px] text-[#752D43]">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    <span>{errors.slot}</span>
-                  </p>
+              )}
+
+              {step === 3 && (
+                <div className="space-y-5">
+                  <div className="rounded-[1.5rem] border border-[#D8CEC4] bg-[#F7F1EC] px-5 py-4 text-[13px] text-[#3B2314] space-y-1">
+                    <p className="font-medium">
+                      {selectedService.label} · {selectedService.duration}
+                    </p>
+                    <p>{selectedTeacher?.name || 'VANVITA Teacher'}</p>
+                    <p>
+                      {selectedDateSummary(selectedDateIso)}
+                      {selectedSlotUtcIso
+                        ? ` · ${formatUserTime(selectedSlotUtcIso, { variant: 'time', timeZone: timezoneIana, showZone: true })}`
+                        : ''}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="client-first-name" className={LABEL_CLASS}>
+                        First Name *
+                      </label>
+                      <input
+                        id="client-first-name"
+                        type="text"
+                        value={firstName}
+                        onChange={(e) => {
+                          setFirstName(e.target.value);
+                          clearError('firstName');
+                        }}
+                        onBlur={() => {
+                          if (!firstName.trim()) {
+                            setErrors((prev) => ({ ...prev, firstName: 'Please enter your first name.' }));
+                          }
+                        }}
+                        placeholder="Enter your first name"
+                        aria-invalid={Boolean(errors.firstName)}
+                        className={`${FIELD_CLASS} ${
+                          errors.firstName ? 'border-[#752D43]' : 'border-[#D8CEC4] focus:border-[#752D43]'
+                        }`}
+                      />
+                      <FieldError message={errors.firstName} />
+                    </div>
+                    <div>
+                      <label htmlFor="client-last-name" className={LABEL_CLASS}>
+                        Last Name *
+                      </label>
+                      <input
+                        id="client-last-name"
+                        type="text"
+                        value={lastName}
+                        onChange={(e) => {
+                          setLastName(e.target.value);
+                          clearError('lastName');
+                        }}
+                        onBlur={() => {
+                          if (!lastName.trim()) {
+                            setErrors((prev) => ({ ...prev, lastName: 'Please enter your last name.' }));
+                          }
+                        }}
+                        placeholder="Enter your last name"
+                        aria-invalid={Boolean(errors.lastName)}
+                        className={`${FIELD_CLASS} ${
+                          errors.lastName ? 'border-[#752D43]' : 'border-[#D8CEC4] focus:border-[#752D43]'
+                        }`}
+                      />
+                      <FieldError message={errors.lastName} />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="client-dob" className={LABEL_CLASS}>
+                        Date of Birth *
+                      </label>
+                      <input
+                        id="client-dob"
+                        type="date"
+                        value={dob}
+                        max={addDays(todayIso, -1)}
+                        onChange={(e) => {
+                          setDob(e.target.value);
+                          clearError('dob');
+                        }}
+                        aria-invalid={Boolean(errors.dob)}
+                        className={`${FIELD_CLASS} ${
+                          errors.dob ? 'border-[#752D43]' : 'border-[#D8CEC4] focus:border-[#752D43]'
+                        }`}
+                      />
+                      <FieldError message={errors.dob} />
+                    </div>
+                    <div>
+                      <label htmlFor="client-email" className={LABEL_CLASS}>
+                        Email Address *
+                      </label>
+                      <input
+                        id="client-email"
+                        type="email"
+                        value={clientEmail}
+                        onChange={(e) => {
+                          setClientEmail(e.target.value);
+                          clearError('clientEmail');
+                        }}
+                        onBlur={() => {
+                          if (clientEmail && !EMAIL_REGEX.test(clientEmail.trim())) {
+                            setErrors((prev) => ({ ...prev, clientEmail: 'Email format is incorrect.' }));
+                          }
+                        }}
+                        placeholder="Enter your email address"
+                        aria-invalid={Boolean(errors.clientEmail)}
+                        className={`${FIELD_CLASS} ${
+                          errors.clientEmail ? 'border-[#752D43]' : 'border-[#D8CEC4] focus:border-[#752D43]'
+                        }`}
+                      />
+                      <FieldError message={errors.clientEmail} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="client-phone" className={LABEL_CLASS}>
+                      Phone No. (WhatsApp) *
+                    </label>
+                    <div className="grid grid-cols-[140px_1fr] gap-2">
+                      <select
+                        aria-label="Country code"
+                        value={phoneCountryIso}
+                        onChange={(e) => {
+                          setPhoneCountryIso(e.target.value);
+                          clearError('clientPhone');
+                        }}
+                        className="w-full px-3 py-3 text-[14px] text-[#3B2314] bg-white border border-[#D8CEC4] rounded-full focus:border-[#752D43] focus:outline-none"
+                      >
+                        {PHONE_COUNTRIES.map((country) => (
+                          <option key={country.iso} value={country.iso}>
+                            {country.iso} {country.dial}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        id="client-phone"
+                        type="tel"
+                        inputMode="numeric"
+                        value={clientPhone}
+                        onChange={(e) => {
+                          setClientPhone(e.target.value);
+                          clearError('clientPhone');
+                        }}
+                        onBlur={() => {
+                          const phoneError = validateWhatsAppNumber(phoneCountry, clientPhone);
+                          if (clientPhone && phoneError) {
+                            setErrors((prev) => ({ ...prev, clientPhone: phoneError }));
+                          }
+                        }}
+                        placeholder={phoneCountry.hint}
+                        aria-invalid={Boolean(errors.clientPhone)}
+                        className={`${FIELD_CLASS} ${
+                          errors.clientPhone ? 'border-[#752D43]' : 'border-[#D8CEC4] focus:border-[#752D43]'
+                        }`}
+                      />
+                    </div>
+                    <FieldError message={errors.clientPhone} />
+                  </div>
+
+                  <div>
+                    <label htmlFor="client-notes" className={LABEL_CLASS}>
+                      Wellbeing Goals &amp; Schedule Notes (Optional)
+                    </label>
+                    <textarea
+                      id="client-notes"
+                      rows={4}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder="Share your daily rhythm, preferred hours, or any movement preferences."
+                      className="w-full px-5 py-3.5 text-[14px] text-[#3B2314] bg-white border border-[#D8CEC4] rounded-[1.5rem] focus:border-[#752D43] focus:outline-none resize-none placeholder:text-[#5C463C]"
+                    />
+                  </div>
+
+                  {submitError ? <FieldError message={submitError} /> : null}
+
+                  <p className="text-[12px] text-[#5C463C] leading-relaxed">{reassurance}</p>
+                </div>
+              )}
+
+              <div className="hidden lg:flex items-center justify-between gap-4 pt-8">
+                {step > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setStep((current) => (current - 1) as BookingStep)}
+                    className="px-5 py-3 text-[13px] font-medium text-[#3B2314] border border-[#D8CEC4] rounded-full hover:border-[#752D43] cursor-pointer"
+                  >
+                    Back
+                  </button>
+                ) : (
+                  <span />
                 )}
-              </div>
-
-              {/* Step 3: Name, Email & Confirm */}
-              <div className="pt-5 border-t border-[#E8E0D7] space-y-4">
-                <span className="block text-[13px] font-semibold text-[#3B2314]">
-                  3. Where should we send your link?
-                </span>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label
-                      htmlFor="client-name"
-                      className="block text-[12.5px] font-medium text-[#6E5343] mb-1.5"
-                    >
-                      Your Name
-                    </label>
-                    <input
-                      id="client-name"
-                      type="text"
-                      value={clientName}
-                      onChange={(e) => {
-                        setClientName(e.target.value);
-                        if (errors.clientName) {
-                          setErrors((prev) => ({ ...prev, clientName: '' }));
-                        }
-                      }}
-                      placeholder="Your full name"
-                      aria-invalid={Boolean(errors.clientName)}
-                      className={`w-full px-4 py-2.5 text-[14px] text-[#3B2314] bg-[#FAF6F3] border rounded-full focus:outline-none ${
-                        errors.clientName
-                          ? 'border-[#752D43]'
-                          : 'border-[#D8CEC4] focus:border-[#752D43]'
-                      }`}
-                    />
-                    {errors.clientName && (
-                      <p className="mt-1 flex items-center gap-1.5 text-[12px] text-[#752D43]">
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                        <span>{errors.clientName}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="client-email"
-                      className="block text-[12.5px] font-medium text-[#6E5343] mb-1.5"
-                    >
-                      Email Address
-                    </label>
-                    <input
-                      id="client-email"
-                      type="email"
-                      value={clientEmail}
-                      onChange={(e) => {
-                        setClientEmail(e.target.value);
-                        if (errors.clientEmail) {
-                          setErrors((prev) => ({ ...prev, clientEmail: '' }));
-                        }
-                      }}
-                      placeholder="you@example.com"
-                      aria-invalid={Boolean(errors.clientEmail)}
-                      className={`w-full px-4 py-2.5 text-[14px] text-[#3B2314] bg-[#FAF6F3] border rounded-full focus:outline-none ${
-                        errors.clientEmail
-                          ? 'border-[#752D43]'
-                          : 'border-[#D8CEC4] focus:border-[#752D43]'
-                      }`}
-                    />
-                    {errors.clientEmail && (
-                      <p className="mt-1 flex items-center gap-1.5 text-[12px] text-[#752D43]">
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                        <span>{errors.clientEmail}</span>
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="client-notes"
-                    className="block text-[12.5px] font-medium text-[#6E5343] mb-1.5"
-                  >
-                    Goals or Injuries (Optional)
-                  </label>
-                  <textarea
-                    id="client-notes"
-                    rows={2}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Share anything helpful — posture pain, sleep goals, or experience level."
-                    className="w-full px-4 py-2.5 text-[14px] text-[#3B2314] bg-[#FAF6F3] border border-[#D8CEC4] rounded-2xl focus:border-[#752D43] focus:outline-none resize-none"
-                  />
-                </div>
-
-                <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <p className="text-[12px] text-[#6E5343]">
-                    No obligation or card required on intro sessions.
-                  </p>
-                  <motion.button
-                    type="submit"
-                    whileHover={{ scale: 1.02, y: -1 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-3.5 text-[14px] font-semibold text-white bg-[#752D43] hover:bg-[#5A1E31] rounded-full ember-card-shadow transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer min-h-[48px]"
-                  >
-                    {getSubmitLabel()}
-                  </motion.button>
-                </div>
+                <motion.button
+                  type="submit"
+                  disabled={submitting}
+                  whileHover={{ scale: 1.03, y: -1 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="inline-flex items-center justify-center px-8 py-3.5 text-[14px] font-medium text-[#F2EAE5] bg-[#752D43] hover:bg-[#5A1E31] rounded-full ember-card-shadow transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer min-h-[48px] disabled:opacity-60"
+                >
+                  {primaryCtaLabel}
+                </motion.button>
               </div>
             </form>
+            </>
+            ) : null}
           </div>
         </RevealOnScroll>
       </div>
+
+      {!recentConfirmation ? (
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#D8CEC4] bg-[#F2EAE5]/95 backdrop-blur-md px-4 py-3">
+        <div className="max-w-3xl mx-auto flex items-center gap-3">
+          {step > 1 ? (
+            <button
+              type="button"
+              onClick={() => setStep((current) => (current - 1) as BookingStep)}
+              className="px-4 py-3 text-[13px] font-medium text-[#3B2314] border border-[#D8CEC4] rounded-full bg-white cursor-pointer"
+            >
+              Back
+            </button>
+          ) : null}
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={() => {
+              if (step < 3) goNext();
+              else {
+                const form = document.querySelector<HTMLFormElement>('#concierge form');
+                form?.requestSubmit();
+              }
+            }}
+            className="flex-1 inline-flex items-center justify-center px-6 py-3.5 text-[14px] font-medium text-[#F2EAE5] bg-[#752D43] rounded-full min-h-[48px] disabled:opacity-60 cursor-pointer"
+          >
+            {primaryCtaLabel}
+          </button>
+        </div>
+        {step === 3 ? (
+          <p className="max-w-3xl mx-auto mt-2 text-[11px] text-[#5C463C] text-center">{reassurance}</p>
+        ) : null}
+      </div>
+      ) : null}
     </SectionEntrance>
   );
 }

@@ -47,7 +47,7 @@ Real URL routes (the old `#hash` URLs still work: `<LegacyHashRedirect />` forwa
 ## Project Structure
 
 ```text
-├── next.config.ts · postcss.config.mjs · tsconfig.json
+├── next.config.ts · proxy.ts · postcss.config.mjs · tsconfig.json
 ├── public/
 │   ├── assets/aistudio/        # photography + MP4 loops (hero fly-in, reels)
 │   ├── images/                 # retreat / library / brand images (was src/assets/images)
@@ -58,11 +58,13 @@ Real URL routes (the old `#hash` URLs still work: `<LegacyHashRedirect />` forwa
     │   ├── layout.tsx          # fonts, metadata, providers, legacy-hash redirect
     │   ├── globals.css         # Tailwind v4 theme tokens & motion rules
     │   ├── not-found.tsx · sitemap.ts · robots.ts
-    │   └── (site)/             # public pages sharing the nav/footer shell
-    │       ├── layout.tsx      # <SiteShell>: Navbar, Footer, bookings drawer
-    │       ├── template.tsx    # per-page enter animation
-    │       └── page.tsx, online-wellness/, herway/, experts/, schedule/,
-    │           business/, journal/ (+ [slug]/), about/, book/, admin/
+    │   ├── (site)/             # public pages sharing the nav/footer shell
+    │   │   ├── layout.tsx      # <SiteShell>: Navbar, Footer, bookings drawer
+    │   │   ├── template.tsx    # per-page enter animation
+    │   │   └── page.tsx, online-wellness/, herway/, experts/, schedule/,
+    │   │       business/, journal/ (+ [slug]/), about/, book/, admin/
+    │   ├── portal/             # teacher & admin UI (app.* host or /portal/* locally)
+    │   └── api/                # bookings, slots, auth, availability, admin CMS APIs
     ├── views/                  # client "page bodies" composed from components
     ├── components/             # all UI sections (client components)
     ├── context/

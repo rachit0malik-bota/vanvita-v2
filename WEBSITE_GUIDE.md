@@ -195,7 +195,7 @@ Flow objects: `ConciergeDraft` → `SavedInquiry`; `YogaFinderAnswers` → `Yoga
 
 ```bash
 # Node >= 22.12 required (see .nvmrc)
-cd vanvita-v2
+cd Vanvita
 npm install
 npm run dev        # http://localhost:3000 (also LAN)
 npm run lint       # tsc --noEmit

@@ -1,17 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, Plus } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useVanvitaCms } from '../context/VanvitaCmsContext';
 import { PageRoute, YogaStyleCategory } from '../types/vanvita';
 import { RevealOnScroll, SectionEntrance } from './RevealOnScroll';
-import {
-  SvgBalancePose,
-  SvgBreathWave,
-  SvgLotusLeaves,
-  SvgLotusMeditation,
-} from './WellbeingIllustrations';
 
 interface YogaStylesDirectoryProps {
   onSelectStyle: (styleName: string, masterId: string) => void;
@@ -121,8 +115,6 @@ export function YogaStylesDirectory({
   const [activeTab, setActiveTab] = useState<'styles' | 'programmes'>('styles');
   const [selectedCategory, setSelectedCategory] =
     useState<YogaStyleCategory>('Foundation & flow');
-  const [expandedStyleId, setExpandedStyleId] = useState<string | null>(null);
-  const [expandedProgrammeTitle, setExpandedProgrammeTitle] = useState<string | null>(null);
 
   const visibleStyles = yogaStyles.filter(
     (s) => s.category === selectedCategory
@@ -130,10 +122,10 @@ export function YogaStylesDirectory({
   const categoryMeta = STYLE_CATEGORIES.find((c) => c.id === selectedCategory);
 
   return (
-    <SectionEntrance id="explore-offerings" className="relative py-12 lg:py-18">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+    <SectionEntrance id="explore-offerings" className="relative py-14 lg:py-20">
+      <div className="max-w-6xl mx-auto px-6">
         <RevealOnScroll>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-7">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-9">
             <div className="max-w-2xl">
               <p className="text-[13px] font-medium text-[#752D43] mb-2">
                 {siteContent.directoryEyebrow}
@@ -219,83 +211,45 @@ export function YogaStylesDirectory({
                 </p>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {visibleStyles.map((style) => {
                   const master = specialists.find(
                     (m) => m.id === style.recommendedMasterId
                   );
-                  const isOpen = expandedStyleId === style.id;
-                  const CategorySvg =
-                    style.category === 'Foundation & flow'
-                      ? SvgBalancePose
-                      : style.category === 'Calm & recovery'
-                        ? SvgLotusMeditation
-                        : style.category === 'Breath practices'
-                          ? SvgBreathWave
-                          : SvgLotusLeaves;
                   return (
                     <div
                       key={style.id}
-                      className={`bg-white rounded-[1.5rem] sm:rounded-[1.75rem] border soft-card-shadow transition-colors ${
-                        isOpen ? 'border-[#752D43]/45' : 'border-[#D8CEC4] hover:border-[#752D43]/35'
-                      }`}
+                      className="bg-white rounded-[1.75rem] border border-[#D8CEC4] hover:border-[#752D43]/40 soft-card-shadow p-5 flex flex-col justify-between gap-4 transition-colors"
                     >
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        onClick={() =>
-                          setExpandedStyleId((prev) => (prev === style.id ? null : style.id))
-                        }
-                        className="w-full p-4 sm:p-5 text-left flex flex-col gap-3 cursor-pointer"
-                      >
-                        <div className="flex items-center justify-between gap-3 w-full">
-                          <span className="w-10 h-10 rounded-xl bg-[#FBF0F2] border border-[#752D43]/15 text-[#752D43] flex items-center justify-center shrink-0">
-                            <CategorySvg className="w-6 h-6" />
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-medium text-[#752D43] bg-[#FAF6F3] border border-[#D8CEC4] px-2.5 py-0.5 rounded-full">
-                              {style.bestFor}
-                            </span>
-                            <Plus
-                              className={`w-4 h-4 text-[#752D43] transition-transform duration-300 shrink-0 ${
-                                isOpen ? 'rotate-45' : ''
-                              }`}
-                            />
-                          </div>
-                        </div>
-                        <h3 className="text-[17px] sm:text-[18px] font-medium text-[#3B2314]">
+                      <div>
+                        <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#752D43] bg-[#FBF0F2] px-2.5 py-1 rounded-full mb-3">
+                          {style.bestFor}
+                        </span>
+                        <h3 className="text-[18px] font-medium text-[#3B2314] mb-1.5">
                           {style.name}
                         </h3>
-                      </button>
+                        <p className="text-[13.5px] leading-relaxed text-[#6E5343]">
+                          {style.description}
+                        </p>
+                      </div>
 
-                      <div
-                        className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-                          isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-                        }`}
-                      >
-                        <div className="overflow-hidden">
-                          <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-[#EAE1DA] space-y-3">
-                            <p className="text-[13.5px] leading-relaxed text-[#6E5343]">
-                              {style.description}
-                            </p>
-                            <p className="text-[12px] text-[#6E5343]">
-                              <span className="font-medium text-[#3B2314]">Fits:</span>{' '}
-                              {style.fitsProgrammes}
-                            </p>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onSelectStyle(style.name, style.recommendedMasterId)
-                              }
-                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FBF0F2] hover:bg-[#752D43] text-[13px] font-semibold text-[#752D43] hover:text-white transition-colors cursor-pointer"
-                            >
-                              <span>
-                                Try with {master ? master.name.split(' ')[0] : 'Specialist'}
-                              </span>
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
+                      <div className="pt-3 border-t border-[#EAE1DA] space-y-2.5">
+                        <p className="text-[12px] text-[#6E5343]">
+                          <span className="font-medium text-[#3B2314]">Fits:</span>{' '}
+                          {style.fitsProgrammes}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onSelectStyle(style.name, style.recommendedMasterId)
+                          }
+                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#752D43] hover:text-[#5A1E31] cursor-pointer"
+                        >
+                          <span>
+                            Try with {master ? master.name.split(' ')[0] : 'Specialist'}
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
                       </div>
                     </div>
                   );
@@ -309,81 +263,55 @@ export function YogaStylesDirectory({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.22 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"
+              className="grid grid-cols-1 md:grid-cols-2 gap-5"
             >
-              {PROGRAMME_GROUPS.map((group) => {
-                const isGroupOpen = expandedProgrammeTitle === group.title;
-                return (
-                  <div
-                    key={group.title}
-                    className={`bg-white rounded-[1.75rem] border soft-card-shadow transition-colors ${
-                      isGroupOpen ? 'border-[#752D43]/40' : 'border-[#D8CEC4]'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      aria-expanded={isGroupOpen}
-                      onClick={() =>
-                        setExpandedProgrammeTitle((prev) =>
-                          prev === group.title ? null : group.title
-                        )
-                      }
-                      className="w-full p-5 sm:p-6 flex items-center justify-between gap-3 text-left cursor-pointer"
-                    >
-                      <div>
-                        <span className="inline-block text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#FBF0F2] text-[#752D43] mb-1.5">
-                          {group.tag}
-                        </span>
-                        <h3 className="font-serif text-[21px] sm:text-[22px] font-normal text-[#3B2314]">
-                          {group.title}
-                        </h3>
-                      </div>
-                      <Plus
-                        className={`w-5 h-5 text-[#752D43] transition-transform duration-300 shrink-0 ${
-                          isGroupOpen ? 'rotate-45' : ''
-                        }`}
-                      />
-                    </button>
+              {PROGRAMME_GROUPS.map((group) => (
+                <div
+                  key={group.title}
+                  className="bg-white rounded-[2rem] border border-[#D8CEC4] soft-card-shadow p-6 flex flex-col justify-between gap-5"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <h3 className="font-serif text-[22px] font-normal text-[#3B2314]">
+                        {group.title}
+                      </h3>
+                      <span className="text-[11.5px] font-medium px-3 py-1 rounded-full bg-[#FAF6F3] border border-[#D8CEC4] text-[#752D43]">
+                        {group.tag}
+                      </span>
+                    </div>
 
-                    <div
-                      className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-                        isGroupOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-                      }`}
-                    >
-                      <div className="overflow-hidden">
-                        <div className="px-5 sm:px-6 pb-6 space-y-3 border-t border-[#EAE1DA] pt-4">
-                          {group.items.map((item) => (
-                            <div
-                              key={item.name}
-                              className="p-3.5 rounded-2xl bg-[#FAF6F3] border border-[#E8E0D7]"
-                            >
-                              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-                                <p className="text-[14px] font-medium text-[#3B2314]">
-                                  {item.name}
-                                </p>
-                                <span className="text-[11px] font-medium text-[#752D43]">
-                                  {item.note}
-                                </span>
-                              </div>
-                              <p className="text-[12.5px] leading-relaxed text-[#6E5343]">
-                                {item.detail}
-                              </p>
-                            </div>
-                          ))}
-                          <button
-                            type="button"
-                            onClick={() => onNavigate(group.target)}
-                            className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#752D43] hover:text-[#3B2314] cursor-pointer pt-1"
-                          >
-                            <span>Open {group.title}</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </button>
+                    <div className="space-y-3.5">
+                      {group.items.map((item) => (
+                        <div
+                          key={item.name}
+                          className="p-4 rounded-2xl bg-[#FAF6F3] border border-[#E8E0D7]"
+                        >
+                          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
+                            <p className="text-[14.5px] font-medium text-[#3B2314]">
+                              {item.name}
+                            </p>
+                            <span className="text-[11.5px] font-medium text-[#752D43]">
+                              {item.note}
+                            </span>
+                          </div>
+                          <p className="text-[13px] leading-relaxed text-[#6E5343]">
+                            {item.detail}
+                          </p>
                         </div>
-                      </div>
+                      ))}
                     </div>
                   </div>
-                );
-              })}
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(group.target)}
+                    className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#752D43] hover:text-[#5A1E31] self-start cursor-pointer"
+                  >
+                    <span>Explore {group.title}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
             </motion.div>
           )}
         </AnimatePresence>

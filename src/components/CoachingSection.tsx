@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Images, Plus, X } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useVanvitaCms } from '../context/VanvitaCmsContext';
 import { COACHING_DISCIPLINES } from '../data/vanvitaData';
@@ -21,13 +21,6 @@ export function CoachingSection({
     cms: { specialists },
   } = useVanvitaCms();
   const [selectedId, setSelectedId] = useState<string>(COACHING_DISCIPLINES[0].id);
-  const [expandedBioMasterId, setExpandedBioMasterId] = useState<string | null>(null);
-  const [expandedGalleryMasterId, setExpandedGalleryMasterId] = useState<string | null>(null);
-  const [lightboxState, setLightboxState] = useState<{
-    masterName: string;
-    images: Array<{ src: string; alt: string; caption?: string }>;
-    index: number;
-  } | null>(null);
 
   const activeDiscipline =
     COACHING_DISCIPLINES.find((item) => item.id === selectedId) || COACHING_DISCIPLINES[0];
@@ -191,19 +184,18 @@ export function CoachingSection({
             </div>
           </RevealOnScroll>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-            {specialists.map((master, idx) => {
-              const firstName = master.name.split(' ')[0];
-              const isBioOpen = expandedBioMasterId === master.id;
-              const isGalleryOpen = expandedGalleryMasterId === master.id;
-              const hasFullBio = Array.isArray(master.fullBio) && master.fullBio.length > 0;
-              const hasGallery =
-                Array.isArray(master.galleryImages) && master.galleryImages.length > 0;
-
-              return (
+          {specialists.length === 0 ? (
+            <RevealOnScroll>
+              <p className="text-[15px] leading-[1.7] text-[#72584D]">
+                Teacher profiles will appear here once they are published.
+              </p>
+            </RevealOnScroll>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
+              {specialists.map((master, idx) => (
                 <RevealOnScroll key={master.id} delay={idx * 0.07}>
                   <motion.article
-                    whileHover={{ scale: 1.014, y: -4 }}
+                    whileHover={{ scale: 1.024, y: -6 }}
                     transition={{ type: 'spring', stiffness: 260, damping: 22 }}
                     className="h-full bg-white rounded-[2.25rem] border border-[#D8CEC4] hover:border-[#752D43]/40 soft-card-shadow hover:shadow-[0_20px_40px_-14px_rgba(117,45,67,0.16)] overflow-hidden flex flex-col justify-between transition-colors"
                   >
@@ -216,7 +208,7 @@ export function CoachingSection({
                           className="w-full h-full object-cover object-[50%_20%]"
                         />
                       </div>
-                      <div className="p-6 sm:p-7">
+                      <div className="p-7">
                         <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
                           <h3 className="text-[24px] font-medium text-[#51372E]">{master.name}</h3>
                           <span className="text-[13px] text-[#72584D]">
@@ -226,94 +218,7 @@ export function CoachingSection({
                         </div>
 
                         <p className="text-[13px] font-medium text-[#5A1E31] mb-4">{master.role}</p>
-                        <p className="text-[14px] leading-[1.7] text-[#72584D] mb-4">{master.bio}</p>
-
-                        {(hasFullBio || hasGallery) && (
-                          <div className="flex flex-wrap gap-2 mb-4">
-                            {hasFullBio && (
-                              <button
-                                type="button"
-                                aria-expanded={isBioOpen}
-                                onClick={() =>
-                                  setExpandedBioMasterId((prev) =>
-                                    prev === master.id ? null : master.id
-                                  )
-                                }
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FBF0F2] hover:bg-[#F5E1E6] border border-[#752D43]/20 text-[12px] font-medium text-[#752D43] transition-colors cursor-pointer"
-                              >
-                                <Plus
-                                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                                    isBioOpen ? 'rotate-45' : ''
-                                  }`}
-                                />
-                                <span>
-                                  {isBioOpen ? `Hide ${firstName}’s story` : `About ${firstName}`}
-                                </span>
-                              </button>
-                            )}
-                            {hasGallery && (
-                              <button
-                                type="button"
-                                aria-expanded={isGalleryOpen}
-                                onClick={() =>
-                                  setExpandedGalleryMasterId((prev) =>
-                                    prev === master.id ? null : master.id
-                                  )
-                                }
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FAF6F3] hover:bg-[#EAE1DA] border border-[#D8CEC4] text-[12px] font-medium text-[#51372E] transition-colors cursor-pointer"
-                              >
-                                <Images className="w-3.5 h-3.5 text-[#752D43]" />
-                                <span>
-                                  {isGalleryOpen
-                                    ? 'Hide photos'
-                                    : `${master.galleryImages!.length} Practice Photos`}
-                                </span>
-                              </button>
-                            )}
-                          </div>
-                        )}
-
-                        {hasFullBio && isBioOpen && (
-                          <div className="mb-5 p-4 sm:p-5 rounded-2xl bg-[#FAF6F3] border border-[#EAE1DA] space-y-3">
-                            {master.fullBio!.map((paragraph, pIdx) => (
-                              <p
-                                key={pIdx}
-                                className="text-[13.5px] leading-[1.7] text-[#51372E]"
-                              >
-                                {paragraph}
-                              </p>
-                            ))}
-                          </div>
-                        )}
-
-                        {hasGallery && isGalleryOpen && (
-                          <div className="mb-5 p-3.5 rounded-2xl bg-[#FAF6F3] border border-[#EAE1DA]">
-                            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                              {master.galleryImages!.map((photo, photoIdx) => (
-                                <button
-                                  key={photo.src}
-                                  type="button"
-                                  onClick={() =>
-                                    setLightboxState({
-                                      masterName: master.name,
-                                      images: master.galleryImages!,
-                                      index: photoIdx,
-                                    })
-                                  }
-                                  className="group relative aspect-square rounded-xl overflow-hidden bg-[#EAE1DA] border border-[#D8CEC4] hover:border-[#752D43] cursor-pointer focus:outline-none"
-                                  title={photo.caption || photo.alt}
-                                >
-                                  <ResilientImage
-                                    src={photo.src}
-                                    alt={photo.alt}
-                                    fallbackTitle={photo.caption || master.name}
-                                    className="w-full h-full object-cover object-[50%_20%] group-hover:scale-105 transition-transform duration-300"
-                                  />
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
+                        <p className="text-[14px] leading-[1.7] text-[#72584D] mb-5">{master.bio}</p>
 
                         <div className="space-y-1.5 text-[13px] text-[#72584D] pt-4 border-t border-[#EAE1DA]">
                           <p>
@@ -332,104 +237,24 @@ export function CoachingSection({
                       </div>
                     </div>
 
-                    <div className="px-6 sm:px-7 py-5 bg-[#F2EAE5] border-t border-[#EAE1DA] flex flex-wrap items-center justify-between gap-3">
+                    <div className="px-7 py-5 bg-[#F2EAE5] border-t border-[#EAE1DA] flex flex-wrap items-center justify-between gap-3">
                       <span className="text-[12px] text-[#72584D]">{master.availabilityNote}</span>
                       <button
                         type="button"
                         onClick={() => onSelectMaster(master.id)}
                         className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium text-[#F2EAE5] bg-[#51372E] hover:bg-[#752D43] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        <span>Meet {firstName}</span>
+                        <span>Meet {master.name.split(' ')[0]}</span>
                         <ArrowUpRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </motion.article>
                 </RevealOnScroll>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
-
-      {lightboxState && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${lightboxState.masterName} gallery photo`}
-          className="fixed inset-0 z-[120] bg-[#1D0F07]/90 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setLightboxState(null)}
-        >
-          <div
-            className="relative max-w-3xl w-full bg-[#2A170C] rounded-[2rem] border border-white/15 overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 text-[#FAF6F3]">
-              <div className="min-w-0">
-                <p className="text-[13px] font-medium truncate">
-                  {lightboxState.masterName} · {lightboxState.index + 1} /{' '}
-                  {lightboxState.images.length}
-                </p>
-                {lightboxState.images[lightboxState.index]?.caption && (
-                  <p className="text-[12px] text-[#F2EAE5]/75 truncate">
-                    {lightboxState.images[lightboxState.index].caption}
-                  </p>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => setLightboxState(null)}
-                aria-label="Close photo preview"
-                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-[#FAF6F3] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="relative bg-black/50 flex items-center justify-center max-h-[72vh] overflow-hidden">
-              <img
-                src={lightboxState.images[lightboxState.index].src}
-                alt={lightboxState.images[lightboxState.index].alt}
-                className="max-h-[70vh] w-auto max-w-full object-contain"
-              />
-              {lightboxState.images.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    aria-label="Previous photo"
-                    onClick={() =>
-                      setLightboxState((prev) =>
-                        prev
-                          ? {
-                              ...prev,
-                              index:
-                                (prev.index - 1 + prev.images.length) % prev.images.length,
-                            }
-                          : null
-                      )
-                    }
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#2A170C]/80 hover:bg-[#752D43] border border-white/20 text-white flex items-center justify-center cursor-pointer"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next photo"
-                    onClick={() =>
-                      setLightboxState((prev) =>
-                        prev
-                          ? { ...prev, index: (prev.index + 1) % prev.images.length }
-                          : null
-                      )
-                    }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#2A170C]/80 hover:bg-[#752D43] border border-white/20 text-white flex items-center justify-center cursor-pointer"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </SectionEntrance>
   );
 }

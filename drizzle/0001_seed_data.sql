@@ -1,0 +1,6 @@
+-- ============================================================
+-- 0001_seed_data.sql
+-- Run the TypeScript seed script instead of this file directly.
+-- This file is kept as a reference / fallback.
+-- See: scripts/seed.ts
+-- ============================================================

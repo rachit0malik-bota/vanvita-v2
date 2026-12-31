@@ -1,4 +1,9 @@
 @import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+
+/* reset.css follows the OS color scheme; this app's public site stays light. */
+:where(html:not([data-theme])) { color-scheme: light; }
 
 /* Font families are loaded with next/font in app/layout.tsx and exposed as CSS variables. */
 @theme inline {
@@ -155,10 +160,16 @@
   }
 }
 
-.animate-blob-slow,
-.animate-blob-slow-reverse,
+.animate-blob-slow {
+  animation: floatSlow 7s ease-in-out infinite;
+}
+
+.animate-blob-slow-reverse {
+  animation: floatSlowReverse 8s ease-in-out infinite;
+}
+
 .animate-mist-drift {
-  animation: none;
+  animation: mistDrift 18s ease-in-out infinite alternate;
 }
 
 .animate-ember-ping {

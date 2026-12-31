@@ -8,6 +8,8 @@ coverage/
 !.env.example
 .antigravity/
 .aistudio/
+.cursor/
+.vercel/
 
 
 # Next.js
@@ -15,6 +17,3 @@ coverage/
 out/
 next-env.d.ts
 *.tsbuildinfo
-
-# Local SQLite runtime database artifacts
-data/

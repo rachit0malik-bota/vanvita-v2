@@ -7,9 +7,8 @@ import {
   Reenie_Beanie,
 } from 'next/font/google';
 import { LegacyHashRedirect } from '../components/LegacyHashRedirect';
-import { BookingProvider } from '../context/BookingContext';
-import { VanvitaCmsProvider } from '../context/VanvitaCmsContext';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from '../lib/site';
+import './layers.css';
 import './globals.css';
 
 const instrumentSans = Instrument_Sans({
@@ -87,12 +86,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`scroll-smooth ${fontVariables}`}>
       <body className="bg-[#F2EAE5] text-[#3B2314] antialiased selection:bg-[#E8508A]/25 selection:text-[#3B2314]">
-        <VanvitaCmsProvider>
-          <BookingProvider>
-            <LegacyHashRedirect />
-            {children}
-          </BookingProvider>
-        </VanvitaCmsProvider>
+        <LegacyHashRedirect />
+        {children}
       </body>
     </html>
   );
