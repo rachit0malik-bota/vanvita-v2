@@ -6,8 +6,9 @@
  *  - 1h before:  "Your session starts in 1 hour"
  *
  * Protected by CRON_SECRET header.
- * Configure in Vercel: set CRON_SECRET env var and add to vercel.json:
- *   { "crons": [{ "path": "/api/cron/reminders", "schedule": "0 * * * *" }] }
+ * Configure in Vercel: set CRON_SECRET env var and add to vercel.json.
+ * Hobby plans only allow daily cron; Pro can use hourly (`0 * * * *`).
+ *   { "crons": [{ "path": "/api/cron/reminders", "schedule": "0 9 * * *" }] }
  */
 
 import { NextRequest, NextResponse } from 'next/server';
