@@ -26,15 +26,25 @@ function createClient() {
   return drizzle(sql, { schema, logger: process.env.NODE_ENV === 'development' });
 }
 
-// Module-level singleton — Next.js caches module state between requests in
-// production. In development the module may be re-evaluated by HMR, but that's
-// fine since we're not in a hot-reload-sensitive path.
-const globalForDb = globalThis as unknown as { _vanvitaDb?: ReturnType<typeof createClient> };
+type DbClient = ReturnType<typeof createClient>;
 
-export const db = globalForDb._vanvitaDb ?? createClient();
+// Module-level singleton — instantiated lazily so importing `db` during a build
+// or environment without DATABASE_URL does not throw before a query is executed.
+const globalForDb = globalThis as unknown as { _vanvitaDb?: DbClient };
 
-if (process.env.NODE_ENV !== 'production') {
-  globalForDb._vanvitaDb = db;
+function getDb(): DbClient {
+  if (!globalForDb._vanvitaDb) {
+    globalForDb._vanvitaDb = createClient();
+  }
+  return globalForDb._vanvitaDb;
 }
+
+export const db: DbClient = new Proxy({} as DbClient, {
+  get(_target, prop) {
+    const client = getDb();
+    const value = Reflect.get(client as object, prop, client);
+    return typeof value === 'function' ? value.bind(client) : value;
+  },
+});
 
 export * from './schema';

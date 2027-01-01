@@ -43,6 +43,45 @@ const SLOT_STEP_MINUTES = 30; // granularity of slot generation
 // Public API
 // ---------------------------------------------------------------------------
 
+const SESSION_DURATION_FALLBACK_MINUTES: Record<string, number> = {
+  'free-intro': 20,
+  consultation: 45,
+  'herway-pilot': 30,
+};
+
+function getStaticFallbackSlots(
+  sessionTypeId: string,
+  rangeStart: Date,
+  rangeEnd: Date
+): SlotResult[] {
+  const durationMinutes = SESSION_DURATION_FALLBACK_MINUTES[sessionTypeId] ?? 20;
+  const durationMs = durationMinutes * 60 * 1000;
+  const stepMs = SLOT_STEP_MINUTES * 60 * 1000;
+  const results: SlotResult[] = [];
+
+  const cursor = new Date(rangeStart);
+  cursor.setUTCHours(0, 0, 0, 0);
+
+  while (cursor <= rangeEnd) {
+    // Provide broad daily UTC windows covering Europe morning through US evening (06:30–19:30 UTC)
+    const windowStart = cursor.getTime() + 6.5 * 60 * 60 * 1000;
+    const windowEnd = cursor.getTime() + 19.5 * 60 * 60 * 1000;
+    for (
+      let slotStart = Math.max(windowStart, rangeStart.getTime());
+      slotStart + durationMs <= Math.min(windowEnd, rangeEnd.getTime());
+      slotStart += stepMs
+    ) {
+      results.push({
+        startsAt: new Date(slotStart).toISOString(),
+        endsAt: new Date(slotStart + durationMs).toISOString(),
+      });
+    }
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+
+  return results;
+}
+
 /**
  * Returns available start times for the given session type across all active
  * teachers.  Optionally pre-filter to a preferred teacher.
@@ -70,6 +109,10 @@ export async function getAvailableSlots(
   );
 
   if (rangeStart >= rangeEnd) return [];
+
+  if (!process.env.DATABASE_URL) {
+    return getStaticFallbackSlots(sessionTypeId, rangeStart, rangeEnd);
+  }
 
   // Get session type config
   const [sessionType] = await db

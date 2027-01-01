@@ -6,6 +6,7 @@
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { unstable_cache as nextCache } from 'next/cache';
 import { db, teachers, profiles } from '../../db';
+import { MASTER_TEACHERS } from '../../data/vanvitaData';
 import type { MasterTeacher } from '../../types/vanvita';
 
 export type PublicTeacher = {
@@ -34,6 +35,7 @@ function asStringArray(value: unknown): string[] {
 
 /** Map a public DB teacher onto the UI `MasterTeacher` shape. Uses slug as `id`. */
 export function toMasterTeacher(teacher: PublicTeacher): MasterTeacher {
+  const staticMatch = MASTER_TEACHERS.find((m) => m.id === teacher.slug);
   return {
     id: teacher.slug,
     name: teacher.name,
@@ -46,14 +48,30 @@ export function toMasterTeacher(teacher: PublicTeacher): MasterTeacher {
     yearsExperience: teacher.yearsExperience,
     availabilityNote: teacher.availabilityNote,
     bio: teacher.bio,
+    fullBio: staticMatch?.fullBio,
     imageUrl: teacher.imageUrl,
     imageAlt: teacher.imageAlt,
+    galleryImages: staticMatch?.galleryImages,
   };
 }
 
 export async function getPublicMasterTeachers(): Promise<MasterTeacher[]> {
-  const teachersFromDb = await getPublicTeachers();
-  return teachersFromDb.map(toMasterTeacher);
+  if (!process.env.DATABASE_URL) {
+    return MASTER_TEACHERS;
+  }
+  try {
+    const teachersFromDb = await getPublicTeachers();
+    if (teachersFromDb.length === 0) {
+      return MASTER_TEACHERS;
+    }
+    return teachersFromDb.map(toMasterTeacher);
+  } catch (err) {
+    console.warn(
+      'Falling back to static MASTER_TEACHERS:',
+      err instanceof Error ? err.message : err
+    );
+    return MASTER_TEACHERS;
+  }
 }
 
 // ---------------------------------------------------------------------------

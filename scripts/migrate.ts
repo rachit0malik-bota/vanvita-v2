@@ -148,6 +148,10 @@ function getDb() {
 // COMMAND: migrate
 // ---------------------------------------------------------------------------
 async function cmdMigrate() {
+  if (!process.env.DATABASE_URL) {
+    console.log('⚠️  DATABASE_URL is not set — skipping database migrations.');
+    return;
+  }
   const sql = getDb();
   try {
     // Ensure history table exists
