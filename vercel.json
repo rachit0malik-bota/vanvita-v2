@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
   "buildCommand": "tsx scripts/migrate.ts migrate && next build",
   "crons": [
     {
